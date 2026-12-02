@@ -248,3 +248,106 @@
   55% { filter: brightness(.18); opacity: .65; }
   100% { filter: brightness(0); opacity: .15; }
 }
+
+/* Autonomous showcase loop: runs in standby without camera input or a bird lookup.
+   Real reader states (inserting/scanning/loaded/ejecting) take priority. */
+.luv-reader[data-state="idle"] {
+  background:
+    radial-gradient(ellipse at 52% 38%, rgba(255,255,255,.08), transparent 58%),
+    linear-gradient(145deg, #d4d8d5 0%, #aeb5b3 27%, #343a3e 55%, #202326 82%);
+  background-size: 100% 420%;
+  animation: luv-auto-wake 6.4s ease-in-out infinite;
+}
+.luv-reader[data-state="idle"] .luv-card-slot::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  top: 8px;
+  bottom: 8px;
+  left: -78%;
+  width: 62%;
+  border: 1px solid rgba(215,189,135,.95);
+  border-radius: 4px;
+  background:
+    linear-gradient(90deg, rgba(74,0,0,.98), rgba(111,20,18,.98)),
+    repeating-linear-gradient(0deg, transparent 0 5px, rgba(215,189,135,.15) 6px);
+  box-shadow: 0 0 18px rgba(215,189,135,.35), inset 0 0 0 3px rgba(215,189,135,.17);
+  transform: skewY(-3deg);
+  opacity: 0;
+  animation: luv-auto-card 6.4s cubic-bezier(.45,0,.2,1) infinite;
+}
+.luv-reader[data-state="idle"] .luv-screen::before {
+  content: "PIXEL SPECIMEN";
+  position: absolute;
+  z-index: 2;
+  inset: 12% 8%;
+  display: grid;
+  place-items: center;
+  color: #b9f2c4;
+  font: 700 9px/1.2 ui-monospace, monospace;
+  letter-spacing: .12em;
+  text-align: center;
+  text-shadow: 0 0 8px rgba(141,224,165,.8);
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at 50% 43%, rgba(141,224,165,.42) 0 7%, transparent 8%),
+    linear-gradient(90deg, transparent 46%, rgba(141,224,165,.35) 47% 53%, transparent 54%);
+  animation: luv-auto-hologram 6.4s steps(1,end) infinite;
+}
+.luv-reader[data-state="idle"] .luv-screen {
+  animation: luv-auto-lcd 6.4s steps(1,end) infinite;
+}
+.luv-reader[data-state="idle"] .luv-green {
+  animation: luv-auto-green 6.4s ease-in-out infinite;
+}
+.luv-reader[data-state="idle"] .luv-red {
+  animation: luv-auto-red 6.4s ease-in-out infinite;
+}
+.luv-reader[data-state="idle"] .luv-device-top,
+.luv-reader[data-state="idle"] .luv-device-foot {
+  animation: luv-auto-label 6.4s ease-in-out infinite;
+}
+@keyframes luv-auto-wake {
+  0%, 9%, 100% { background-position: 0 0; filter: brightness(.82); }
+  20%, 78% { background-position: 0 100%; filter: brightness(1.08); }
+  88% { background-position: 0 0; filter: brightness(.82); }
+}
+@keyframes luv-auto-card {
+  0%, 12% { left: -78%; opacity: 0; }
+  24% { left: -20%; opacity: 1; }
+  38%, 68% { left: 18%; opacity: 1; }
+  82% { left: 112%; opacity: 1; }
+  90%, 100% { left: 112%; opacity: 0; }
+}
+@keyframes luv-auto-lcd {
+  0%, 14%, 86%, 100% { filter: brightness(.55); box-shadow: inset 0 0 0 1px #596264, 0 0 0 2px rgba(215,189,135,.2); }
+  19%, 28% { filter: brightness(1.8) contrast(1.8); box-shadow: inset 0 0 18px rgba(110,255,160,.25), 0 0 0 2px #8de0a5, 0 0 18px rgba(110,255,160,.45); }
+  34%, 76% { filter: brightness(1.1); box-shadow: inset 0 0 25px rgba(215,189,135,.2), 0 0 0 2px #d7bd87, 0 0 20px rgba(215,189,135,.28); }
+}
+@keyframes luv-auto-hologram {
+  0%, 38%, 100% { opacity: 0; }
+  42%, 48% { opacity: .2; }
+  50%, 76% { opacity: 1; }
+  79%, 83% { opacity: .55; }
+  86% { opacity: 0; }
+}
+@keyframes luv-auto-green {
+  0%, 14%, 88%, 100% { opacity: .12; box-shadow: none; }
+  20%, 78% { opacity: 1; box-shadow: 0 0 7px #8de0a5, 0 0 16px rgba(141,224,165,.65); }
+}
+@keyframes luv-auto-red {
+  0%, 15%, 82%, 100% { opacity: .12; box-shadow: none; }
+  20%, 32% { opacity: .95; box-shadow: 0 0 8px #ef6b63; }
+  40%, 76% { opacity: .25; }
+}
+@keyframes luv-auto-label {
+  0%, 12%, 90%, 100% { color: #c5b58f; }
+  22%, 80% { color: #454b4c; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .luv-reader[data-state="idle"],
+  .luv-reader[data-state="idle"] *::before,
+  .luv-reader[data-state="idle"] *::after,
+  .luv-reader[data-state="idle"] .luv-green,
+  .luv-reader[data-state="idle"] .luv-red { animation: none !important; }
+}
