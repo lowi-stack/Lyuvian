@@ -1,7 +1,7 @@
 // Lyuvian service worker: keeps the app and its fonts so it opens with no signal.
 // To ship an update, change VERSION and re-upload the folder.
-var VERSION = "lyuvian-v2";
-var CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+var VERSION = "lyuvian-v3";
+var CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./App%20Icon%20V1.jpg"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
