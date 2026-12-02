@@ -42,8 +42,8 @@
       $("#luv-bird-pixel-desc").textContent = bird.description || "AVIAN DATA";
     }
     if (mode !== "scanning" && mode !== "inserting") screen.classList.remove("is-scanning");
-    $("#luv-eject").disabled = mode === "idle";
-    $("#luv-insert").disabled = mode !== "idle";
+    var ejectControl = $("#luv-eject"); if (ejectControl) ejectControl.disabled = mode === "idle";
+    var insertControl = $("#luv-insert"); if (insertControl) insertControl.disabled = mode !== "idle";
   }
   function showBird(bird, animate) {
     stopCamera();
