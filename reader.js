@@ -103,12 +103,22 @@
     if (state.busy) return; state.busy = true; status("CONNECTING TO WIKIPEDIA…");
     setMode("scanning");
     try {
-      var c = cache(), key = title.toLowerCase(), bird = c[key];
+      var c = cache(), key = title.toLowerCase(), bird = c[key]; if (bird && bird.type === "disambiguation") bird = null;
       if (!bird) {
         var url = "https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title.replace(/ /g, "_"));
-        var res = await fetch(url, { headers: { "Accept": "application/json" } });
-        if (!res.ok) throw new Error(res.status === 404 ? "No matching Wikipedia page. Check the spelling." : "Wikipedia could not be reached (" + res.status + ").");
-        bird = await res.json();
+        var res;
+        try { res = await fetch(url, { headers: { "Accept": "application/json" } }); } catch (_) { res = null; }
+        if (res && res.ok) {
+          bird = await res.json();
+        } else {
+          // Fallback to the MediaWiki API if the REST summary endpoint is unavailable.
+          var api = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=extracts%7Cpageimages%7Cinfo&exintro=1&explaintext=1&piprop=thumbnail&pithumbsize=900&inprop=url&titles=" + encodeURIComponent(title);
+          var fallback = await fetch(api, { headers: { "Accept": "application/json" } });
+          if (!fallback.ok) throw new Error("Wikipedia could not be reached (" + fallback.status + "). Check your connection and try again.");
+          var payload = await fallback.json(), pages = payload.query && payload.query.pages, page = pages && pages[Object.keys(pages)[0]];
+          if (!page || page.missing !== undefined) throw new Error("No matching Wikipedia page. Check the spelling.");
+          bird = { title: page.title, extract: page.extract || "", description: "", thumbnail: page.thumbnail ? { source: page.thumbnail.source, width: page.thumbnail.width, height: page.thumbnail.height } : null, content_urls: { desktop: { page: page.fullurl || ("https://en.wikipedia.org/wiki/" + encodeURIComponent(page.title.replace(/ /g, "_"))) } } };
+        }
         if (bird.type === "disambiguation") throw new Error("That title has multiple meanings. Try the full bird name.");
         c[key] = bird; write(KEYS.cache, c);
       }
@@ -179,7 +189,6 @@
     var toolbar = $(".toolbar", app); app.insertBefore(root, toolbar || app.firstChild);
     $("#luv-owner-file").addEventListener("change", function (e) { addPhoto(e.target); });
     $("#luv-photo-reset").addEventListener("click", function () { localStorage.removeItem(KEYS.owner); renderOwner(); status("OWNER DISPLAY RESET."); });
-    $("#luv-insert").addEventListener("click", function () { var q = $("#luv-search").value.trim(); if (q) lookup(q, true); else { $("#luv-search").focus(); status("SCAN A QR CODE OR ENTER A BIRD NAME FIRST."); } });
     $("#luv-eject").addEventListener("click", function () {
       stopCamera();
       var token = ++state.transition;
