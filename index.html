@@ -435,6 +435,102 @@ body {
   .summary { flex-basis: 100%; max-width: none; }
 }
 
+
+/* LUV-01 FULL DEVICE REBUILD — oxblood, parchment and champagne metal */
+.card-back { display:none; width:100%; aspect-ratio:2.5/3.55; padding:3.2cqw; border-radius:3cqw; background:#4A0000; border:1px solid #D7BD87; box-shadow:inset 0 0 0 1px #E9DCC1,0 0 0 3px #2C0000; color:#E9DCC1; }
+.card-back:before { content:"";position:absolute;inset:3.2cqw;border:1px solid #D7BD87;clip-path:polygon(0 0,7% 0,7% 3%,93% 3%,93% 0,100% 0,100% 100%,93% 100%,93% 97%,7% 97%,7% 100%,0 100%);pointer-events:none; }
+.card-wrap.is-flipped .card { display:none; }
+.card-wrap.is-flipped .card-back { display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5%;position:relative; }
+.back-orbit { width:76%;aspect-ratio:1;border:1px solid #D7BD87;border-radius:50%;display:grid;place-items:center;position:relative; }
+.back-orbit:before { content:"";position:absolute;inset:7%;border:1px solid #D7BD87;border-radius:50%; }
+.back-orbit:after { content:"";position:absolute;inset:-7%;border:1px dashed #D7BD87;border-radius:50%; }
+.back-orbit svg { width:100%;height:100%; }
+.back-mark { color:#E9DCC1;font:600 4cqw var(--font-mono);letter-spacing:.16em; }
+.back-code { color:#D7BD87;font:2.6cqw var(--font-mono);letter-spacing:.12em;text-align:center; }
+
+:root { --oxblood:#4A0000; --parchment:#E9DCC1; --champagne:#D7BD87; --charcoal:#242321; --case:#77736C; --case-hi:#AAA49A; }
+body { background:#171615; background-image:radial-gradient(ellipse at 50% 0%,#37312C 0%,#171615 62%); color:var(--parchment); }
+.app { width:min(1180px,100% - 24px); max-width:1180px; margin:18px auto; padding:18px; gap:14px; border:1px solid #4B4741; border-radius:22px; background:linear-gradient(145deg,#969087,#5E5A54 48%,#777169); box-shadow:inset 0 2px 2px #D0CBC1, inset 0 -3px 8px #302D29,0 24px 70px #000; }
+.app:before,.app:after { width:13px;height:13px;top:7px;background:radial-gradient(circle at 35% 30%,#EEE9DE 0 12%,#777168 25% 55%,#242321 70%); }
+.top { border:1px solid #210000; border-radius:8px; background:linear-gradient(145deg,#5B1010,#320000 70%); padding:18px 20px; box-shadow:inset 0 1px #A45C4D,0 3px 0 #24100D,0 0 0 3px #6E6961; }
+.title:before { content:"LYUVIAN ENGINEERED  /  LUV-01 FIELD TERMINAL"; color:#D7BD87; }
+.title h1 { color:#E9DCC1; letter-spacing:.14em; }
+.sub { color:#D7BD87; }
+.summary { border:1px solid #A88D62; background:#210000; }
+.count,.count b,.sync { color:#E9DCC1; }
+.bar { background:#260000; border:1px solid #A88D62; }
+.bar span { background:#D7BD87; }
+.status { color:#E9DCC1; font:11px var(--font-mono); padding:0 6px; }
+.toolbar { border:1px solid #3A3028; border-radius:5px; background:linear-gradient(#302D29,#1F1D1B); box-shadow:inset 0 1px #5D5750,0 2px 0 #171615; padding:12px; }
+.input,.select,.textarea { background:#E9DCC1; color:#281713; border:1px solid #8E795B; border-radius:3px; }
+.btn { border-radius:3px; border:1px solid #A28B65; background:linear-gradient(#F3E8D2,#CDBB9B); color:#281713; box-shadow:0 3px 0 #655642,inset 0 1px #FFF8E9; font:600 11px var(--font-mono); letter-spacing:.06em; }
+.btn.primary { background:linear-gradient(#6C1515,#400000); border-color:#230000; color:#E9DCC1; box-shadow:0 3px 0 #210000,inset 0 1px #A65A50; }
+.btn[aria-pressed=true] { background:#4A0000;color:#E9DCC1;border-color:#D7BD87; }
+.device-main { display:grid; grid-template-columns:minmax(210px, .78fr) minmax(0,2fr); gap:14px; align-items:stretch; }
+.scanner-bay { position:relative; min-width:0; padding:14px; border:1px solid #272421; border-radius:9px; background:linear-gradient(145deg,#3A3732,#201F1D); box-shadow:inset 0 1px #6B665E,0 3px 0 #151412; display:flex; flex-direction:column; gap:12px; }
+.bay-label { color:#D7BD87; font:10px var(--font-mono); letter-spacing:.16em; }
+.scan-window { min-height:190px; flex:1; display:grid; place-items:center; border:7px solid #171615; border-radius:4px; background:linear-gradient(145deg,#2A0808,#4A0000 65%,#1B0000); box-shadow:inset 0 0 0 1px #8A6C4B,inset 0 0 24px #000; overflow:hidden; }
+.scan-window svg { width:min(100%,180px); height:auto; filter:drop-shadow(0 0 9px #D7BD8755); }
+.scan-window:after { content:"CARD SCANNER / READY"; align-self:end; color:#D7BD87; font:9px var(--font-mono); letter-spacing:.13em; padding:8px; }
+.bay-readout { display:flex; justify-content:space-between; color:#D7BD87; font:9px var(--font-mono); letter-spacing:.08em; }
+.device-controls { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.device-controls .btn { min-height:42px; }
+.dial-row { display:flex; align-items:center; justify-content:center; gap:12px; padding:8px 0 2px; }
+.dial { width:54px;height:54px;border-radius:50%;border:4px solid #262320;background:repeating-conic-gradient(#AAA49A 0 7deg,#625E58 7deg 14deg);box-shadow:0 0 0 2px #B2AA9E,0 4px 6px #000;display:grid;place-items:center; }
+.dial:after { content:"";width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#D9D2C7,#5E5A54 70%);border:1px solid #2B2926; }
+.dial-row .btn { width:36px;height:36px;padding:0; }
+.collection-display { min-width:0; padding:12px; border:1px solid #171615; border-radius:8px; background:linear-gradient(145deg,#24211F,#11100F); box-shadow:inset 0 1px #5B554E,0 3px 0 #171615; }
+.display-head { display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;color:#D7BD87;font:10px var(--font-mono);letter-spacing:.14em; }
+.display-led { display:inline-block;width:7px;height:7px;border-radius:50%;background:#9CC77C;box-shadow:0 0 8px #9CC77C;margin-right:6px; }
+.notice { background:#E9DCC1;border:1px dashed #8B7560;color:#281713; }
+.grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:20px 16px; }
+.card-wrap { max-width:290px;filter:drop-shadow(0 8px 8px #0008); }
+.card { aspect-ratio: 2.5 / 3.55; padding:2.4cqw; border-radius:3cqw; background:#4A0000; box-shadow:inset 0 0 0 1px #E1C995,0 0 0 1px #D7BD87,0 0 0 3px #2C0000; color:#281713; }
+.card-inner { position:relative; gap:1.3cqw; padding:2cqw; border:1px solid #D7BD87; border-radius:1.4cqw; background:#4A0000; color:#E9DCC1; }
+.c-name { display:grid;grid-template-columns:12% 1fr 12%;gap:2%;align-items:center;padding:0;background:transparent;border:0; }
+.card-index-box { display:grid;place-items:center;aspect-ratio:1;background:#E9DCC1;color:#4A0000;border:1px solid #D7BD87;font:600 3.4cqw var(--font-mono); }
+.nameplate { min-width:0;padding:1.5cqw 1cqw;background:#E9DCC1;border:1px solid #D7BD87;text-align:center; }
+.c-name h3 { margin:0;color:#4A0000;font:700 5.1cqw/1.05 Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.orb { display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:50%;background:#E9DCC1;color:#4A0000;border:1px solid #D7BD87;font-size:6cqw;box-shadow:none; }
+.card-subline { display:flex;align-items:center;justify-content:space-between;gap:2cqw;color:#D7BD87;font:500 3cqw var(--font-mono);letter-spacing:.06em; }
+.c-stars { height:4.5cqw;display:flex;align-items:center; }
+.c-stars svg { height:100%;width:auto; }
+.c-stars polygon { fill:#D7BD87;stroke:#E9DCC1; }
+.c-art { width:100%;aspect-ratio:1.12;align-self:stretch;border:1px solid #D7BD87;box-shadow:inset 0 0 0 3px #4A0000,0 0 0 1px #D7BD87;background:#210000; }
+.c-art > svg { padding:2%; }
+.c-art > img { object-fit:cover; }
+.card[data-seen="0"] .c-art > svg,.card[data-seen="0"] .c-art > img { filter:grayscale(1) brightness(.72); }
+.card[data-seen="1"] .c-art:after { content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 20%,#E9DCC155 50%,transparent 75%);opacity:.32;animation:card-sheen 5s ease-in-out infinite; }
+@keyframes card-sheen { 0%,100%{transform:translateX(-40%)} 50%{transform:translateX(40%)} }
+.c-meta { color:#D7BD87;font:500 2.9cqw var(--font-mono); }
+.c-type { text-transform:uppercase; }
+.c-no { color:#D7BD87; }
+.c-text { min-height:0;max-height:20%;padding:1.5cqw 2cqw;background:#E9DCC1;border:1px solid #D7BD87;color:#281713;font:3.2cqw/1.25 Georgia,serif; }
+.c-text p { margin:0 0 1cqw; }
+.c-text .effect-label { color:#4A0000;font:600 2.7cqw var(--font-mono);letter-spacing:.12em; }
+.c-text .call { font-style:italic; }
+.card-stats { display:grid;grid-template-columns:1fr 1fr;background:#210000;border:1px solid #D7BD87;color:#E9DCC1;font:500 3cqw var(--font-mono);text-align:center; }
+.card-stats span { padding:1.5cqw .5cqw; }
+.card-stats span+span { border-left:1px solid #D7BD87; }
+.phase-tabs { display:grid;grid-template-columns:repeat(5,1fr);gap:.5cqw; }
+.phase-tab { display:grid;place-items:center;min-height:5cqw;clip-path:polygon(0 0,85% 0,100% 50%,85% 100%,0 100%,12% 50%);background:#350000;border:1px solid #D7BD87;color:#D7BD87;font:600 3cqw var(--font-mono); }
+.phase-tab.is-complete { background:#E9DCC1;color:#4A0000; }
+.overlay { backdrop-filter:blur(6px); }
+.panel { background:#E9DCC1;border:2px solid #D7BD87;border-radius:5px; }
+.facts div,.sightings li { background:#F2E8D5;border-color:#B7A58B; }
+@media(max-width:760px) {
+ .app { width:100%;margin:0;padding:12px;border-radius:0;border-left:0;border-right:0; }
+ .device-main { grid-template-columns:1fr; }
+ .scanner-bay { display:grid;grid-template-columns:minmax(110px,.8fr) 1fr;align-items:center; }
+ .bay-label,.bay-readout { grid-column:1/-1; }
+ .scan-window { min-height:150px; }
+ .device-controls { grid-template-columns:1fr; }
+ .dial-row { grid-column:1/-1; }
+ .collection-display { padding:8px; }
+ .card-wrap { max-width:320px; }
+}
+@media(prefers-reduced-motion:reduce) { .card[data-seen="1"] .c-art:after { animation:none; } }
+
 </style>
 </head>
 <body>
@@ -546,42 +642,62 @@ body {
       card.style.setProperty("--ry", "0deg");
     });
   }
+  function phaseState(b) {
+    var sightings = (b.sightings || []).length;
+    return [
+      !!b.seen || sightings > 0,
+      !!(b.name && b.name.trim()),
+      sightings > 0,
+      !!b.studied,
+      !!(b.studied && sightings > 0 && b.notes && b.notes.trim())
+    ];
+  }
+  function origamiBirdSvg() {
+    return '<svg viewBox="0 0 160 160" role="img" aria-label="Geometric bird crest" xmlns="http://www.w3.org/2000/svg">' +
+      '<g fill="none" stroke="#D7BD87" stroke-width="1.2" opacity=".72"><circle cx="80" cy="80" r="68"/><circle cx="80" cy="80" r="60"/><path d="M80 8v14M80 138v14M8 80h14M138 80h14M31 31l10 10M119 119l10 10M129 31l-10 10M41 119l-10 10"/></g>' +
+      '<g fill="#E9DCC1" stroke="#D7BD87" stroke-width="1.2" stroke-linejoin="round"><path d="M35 93 63 58 83 72 119 45 105 91 78 112 54 108Z"/><path d="m63 58 30 9-10 5Z" fill="#C7A66F"/><path d="m83 72 22 19-27 21-3-22Z" fill="#D7BD87"/><path d="m35 93 29-8-10 23Z" fill="#C7A66F"/><path d="m105 91 22 3-22 10Z" fill="#E9DCC1"/><circle cx="97" cy="61" r="2.8" fill="#4A0000" stroke="none"/></g>' +
+      '<g fill="#D7BD87"><circle cx="80" cy="12" r="2.4"/><circle cx="148" cy="80" r="2.4"/><circle cx="80" cy="148" r="2.4"/><circle cx="12" cy="80" r="2.4"/></g></svg>';
+  }
   function buildCard(b) {
-    var hb = HAB[b.habitat] || HAB.forest;
-    var seen = !!b.seen, studied = !!b.studied;
-    var tags = [b.family || "Bird"];
-    tags.push(seen ? "Seen" : "Unseen");
-    if (studied) tags.push("Studied");
-    var len = (b.name || "").length;
+    var seen = !!b.seen, phases = phaseState(b), completed = phases.filter(Boolean).length;
     var art = h("div", { class: "c-art" });
-    if (b.photo && /^data:image\//.test(b.photo)) art.append(h("img", { src: b.photo, alt: "Photo of " + b.name }));
-    else art.append(svgEl(birdSvg(b)));
-    if (!seen) art.append(h("span", { class: "ribbon", text: "Not yet seen" }));
-
-    var orb = h("span", { class: "orb", title: hb.label });
-    orb.append(svgEl('<svg viewBox="0 0 24 24" aria-hidden="true">' + hb.icon + "</svg>"));
-    var stars = h("div", { class: "c-stars", title: RARITY[b.rarity] || "" });
-    stars.append(svgEl(starsSvg(b.rarity || 0)));
-
-    var text = h("div", { class: "c-text" },
+    if (b.photo && /^data:image\\//.test(b.photo)) art.append(h("img", { src: b.photo, alt: "Photo of " + b.name }));
+    else art.append(svgEl(origamiBirdSvg()));
+    var name = h("h3", { text: b.name });
+    var number = h("span", { class: "card-index", text: String(b.no || 0).padStart(3,"0") });
+    var emblem = h("span", { class: "orb", title: (HAB[b.habitat] || HAB.forest).label, text: "✦" });
+    var header = h("header", { class: "c-name" },
+      h("span", { class: "card-index-box" }, number),
+      h("div", { class: "nameplate" }, name),
+      emblem);
+    var rarity = h("div", { class: "c-stars", title: (RARITY[b.rarity] || "Unrated") + " rarity" });
+    rarity.append(svgEl(starsSvg(b.rarity || 0)));
+    var effect = h("div", { class: "c-text" },
+      h("p", { class: "effect-label", text: "FIELD NOTES / ORNITHOLOGY" }),
       b.call ? h("p", { class: "call", text: b.call }) : null,
-      b.notes ? h("p", { text: b.notes }) : (b.call ? null : h("p", { text: "No notes yet." })));
-
-    var card = h("article", { class: "card", "data-seen": seen ? "1" : "0" },
+      h("p", { text: b.notes || "No field notes recorded." }));
+    var statbar = h("div", { class: "card-stats" },
+      h("span", { text: "LEN  " + fmtNum(b.lengthCm) + " cm" }),
+      h("span", { text: "WSP  " + fmtNum(b.wingspanCm) + " cm" }));
+    var phaseNames = ["DISCOVERY","IDENTIFY","OBSERVE","STUDY","MASTERY"];
+    var tabs = h("div", { class: "phase-tabs", "aria-label": "Collection progression" });
+    phaseNames.forEach(function(label,i) {
+      tabs.append(h("span", { class: "phase-tab" + (phases[i] ? " is-complete" : ""), title: label + (phases[i] ? " complete" : " locked"), text: label.slice(0,1) }));
+    });
+    var card = h("article", { class: "card", "data-seen": seen ? "1" : "0", "data-progress": String(completed) },
       h("div", { class: "card-inner" },
-        h("header", { class: "c-name " + (len > 24 ? "n3" : len > 17 ? "n2" : "n1") }, h("h3", { text: b.name }), orb),
-        stars,
+        header,
+        h("div", { class: "card-subline" }, h("span", { text: (b.family || "AVIAN") + " / " + ((HAB[b.habitat] || HAB.forest).label).toUpperCase() }), rarity),
         art,
-        h("div", { class: "c-meta" }, h("span", { class: "c-type", text: "[" + tags.join(" / ") + "]" }), h("span", { class: "c-no", text: cardNo(b) })),
-        text,
-        h("div", { class: "c-foot" }, h("i", { text: b.sci || "" }), h("b", { text: "LEN/" + fmtNum(b.lengthCm) + " WS/" + fmtNum(b.wingspanCm) }))));
-    card.style.setProperty("--f", hb.f);
-    card.style.setProperty("--f2", hb.f2);
-    card.style.setProperty("--t", hb.t);
-    card.style.setProperty("--tx", hb.tx);
-    card.style.setProperty("--s1", hb.s1);
-    card.style.setProperty("--s2", hb.s2);
-    var wrap = h("div", { class: "card-wrap" }, card);
+        h("div", { class: "c-meta" }, h("span", { class: "c-type", text: b.sci || "SPECIES IDENTIFICATION PENDING" }), h("span", { class: "c-no", text: "LYV-" + String(b.no || 0).padStart(3,"0") })),
+        effect,
+        statbar,
+        tabs));
+    var back = h("div", { class: "card-back" },
+      h("div", { class: "back-orbit" }, svgEl(origamiBirdSvg())),
+      h("div", { class: "back-mark", text: "LYUVIAN / FIELD ARCHIVE" }),
+      h("div", { class: "back-code", text: "LUV-01  •  AVIAN COLLECTION SYSTEM" }));
+    var wrap = h("div", { class: "card-wrap" }, card, back);
     attachTilt(wrap);
     return wrap;
   }
@@ -873,9 +989,14 @@ body {
         h("button", { class: "btn", type: "button", onclick: closeOverlay }, "Close"));
     }
 
+    var detailCard = buildCard(b);
+    var flipButton = h("button", { class: "btn", type: "button", onclick: function () {
+      detailCard.classList.toggle("is-flipped");
+      flipButton.textContent = detailCard.classList.contains("is-flipped") ? "SHOW FRONT" : "FLIP CARD";
+    } }, "FLIP CARD");
     return h("div", { class: "panel", tabindex: "-1", role: "dialog", "aria-modal": "true", "aria-label": b.name },
       h("div", { class: "detail" },
-        h("div", { class: "detail-card" }, buildCard(b)),
+        h("div", { class: "detail-card" }, detailCard, flipButton),
         h("div", { class: "detail-info" },
           h("div", { class: "d-head" }, h("div", null, h("h2", { text: b.name }), h("p", { text: b.sci || "" }))),
           toggles,
@@ -1021,15 +1142,31 @@ body {
     els.grid = h("div", { class: "grid" });
     els.overlay = h("div", { class: "overlay", hidden: true, onclick: function (e) { if (e.target === els.overlay) closeOverlay(); } });
 
+    var bay = h("aside", { class: "scanner-bay" },
+      h("div", { class: "bay-label", text: "LUV-01 / OPTICAL SCANNER" }),
+      h("div", { class: "scan-window" }, svgEl(origamiBirdSvg())),
+      h("div", { class: "bay-readout" }, h("span", { text: "LINK / READY" }), h("span", { text: "REV 01.04" })),
+      h("div", { class: "device-controls" },
+        h("button", { class: "btn primary", type: "button", onclick: function () { els.newBtn.click(); } }, "SCAN / ADD"),
+        h("button", { class: "btn", type: "button", onclick: function () { els.backupBtn.click(); } }, "BACKUP"),
+        h("button", { class: "btn", type: "button", onclick: function () { search.focus(); } }, "SEARCH"),
+        h("button", { class: "btn", type: "button", onclick: function () { document.getElementById("hab").focus(); } }, "HABITAT")),
+      h("div", { class: "dial-row" },
+        h("button", { class: "btn", type: "button", "aria-label": "Previous sort mode", onclick: function () { sortSel.selectedIndex = (sortSel.selectedIndex + sortSel.options.length - 1) % sortSel.options.length; sortSel.dispatchEvent(new Event("change")); } }, "−"),
+        h("div", { class: "dial", role: "img", "aria-label": "Rotary selector dial" }),
+        h("button", { class: "btn", type: "button", "aria-label": "Next sort mode", onclick: function () { sortSel.selectedIndex = (sortSel.selectedIndex + 1) % sortSel.options.length; sortSel.dispatchEvent(new Event("change")); } }, "+")));
+    var display = h("section", { class: "collection-display" },
+      h("div", { class: "display-head" }, h("span", null, h("i", { class: "display-led" }), "COLLECTION DISPLAY"), h("span", { text: "ARCHIVE / 001" })),
+      els.notice, els.grid);
+    var deviceMain = h("div", { class: "device-main" }, bay, display);
     app.append(
       h("header", { class: "top" },
-        h("div", { class: "title" }, h("h1", { text: "Lyuvian" }), h("p", { class: "sub", text: "Birds I've studied and seen" })),
+        h("div", { class: "title" }, h("h1", { text: "Lyuvian" }), h("p", { class: "sub", text: "Discover. Document. Collect." })),
         h("div", { class: "summary" }, els.count, h("div", { class: "bar", role: "presentation" }, els.fill), els.sync),
         h("div", { class: "row" }, els.backupBtn, els.newBtn)),
       els.status,
       h("div", { class: "toolbar" }, h("div", { class: "search" }, search), chips, habSel, sortSel),
-      els.notice,
-      els.grid,
+      deviceMain,
       els.overlay);
 
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && ui.mode) closeOverlay(); });  }
