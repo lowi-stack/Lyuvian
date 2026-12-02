@@ -531,6 +531,62 @@ body { background:#171615; background-image:radial-gradient(ellipse at 50% 0%,#3
 }
 @media(prefers-reduced-motion:reduce) { .card[data-seen="1"] .c-art:after { animation:none; } }
 
+
+/* LUV-01 reader subsystem */
+.luv-reader{margin:16px 0;padding:16px;border:1px solid #24211e;border-radius:12px;background:linear-gradient(145deg,#8d8981,#55514c 55%,#777169);box-shadow:inset 0 2px 2px #d2cbc0,inset 0 -3px 8px #292724,0 12px 28px #0008;color:#e9dcc1;font-family:"IBM Plex Mono",monospace}
+.luv-device-top,.luv-device-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:9px;letter-spacing:.15em;color:#2a1712;padding:2px 4px 12px}
+.luv-model{color:#4a0000}.luv-device-body{display:grid;grid-template-columns:minmax(230px,.78fr) minmax(0,1.8fr);gap:12px}
+.luv-hardware,.luv-console{min-width:0;padding:13px;border:1px solid #24211e;border-radius:7px;background:linear-gradient(145deg,#292724,#171615);box-shadow:inset 0 1px #625d55,0 3px 0 #141312}
+.luv-hardware{display:flex;flex-direction:column;gap:14px;position:relative}
+.luv-module-title,.luv-console-head,.luv-archive-head{display:flex;justify-content:space-between;gap:8px;color:#d7bd87;font-size:9px;letter-spacing:.12em}
+.luv-screen{position:relative;height:190px;overflow:hidden;background:#190b08;border:7px solid #151412;box-shadow:inset 0 0 0 1px #b79b69,inset 0 0 22px #000;display:grid;place-items:center;color:#d7bd87;text-align:center}
+.luv-screen:before{content:"";position:absolute;inset:0;border:1px solid #d7bd8744;pointer-events:none}
+#luv-owner-view,#luv-bird-preview{width:100%;height:100%;display:grid;place-items:center;position:relative;padding:10px}
+#luv-owner-image{width:100%;height:100%;object-fit:cover;image-rendering:auto;filter:saturate(.65) contrast(1.08)}
+#luv-owner-empty{font-size:20px;line-height:1.5;letter-spacing:.2em;text-shadow:0 0 8px #d7bd87}
+#luv-bird-preview img{width:78px;height:78px;object-fit:cover;image-rendering:pixelated;border:1px solid #d7bd87;filter:contrast(1.15) saturate(.75)}
+#luv-bird-preview strong{font-size:11px;max-width:100%;overflow-wrap:anywhere}
+#luv-bird-preview small{font-size:8px}
+.luv-scanlines{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 3px,#0005 4px);opacity:.55}
+.luv-screen-label{padding-top:7px;text-align:center;font-size:8px;letter-spacing:.13em;color:#d7bd87}
+.luv-photo-controls{display:grid;grid-template-columns:1fr 70px;gap:6px}
+.luv-hw-btn{display:inline-flex;justify-content:center;align-items:center;min-height:36px;padding:8px 10px;border:1px solid #9b835e;border-radius:3px;background:linear-gradient(#e9dcc1,#b8a789);box-shadow:0 3px 0 #51483b,inset 0 1px #fff7e9;color:#281713;font:600 9px "IBM Plex Mono",monospace;letter-spacing:.06em;text-align:center;cursor:pointer;text-decoration:none}
+.luv-hw-btn:disabled{opacity:.45;cursor:not-allowed}.luv-primary{background:linear-gradient(#711919,#400000);color:#f1e5ce;border-color:#2c0000}
+.luv-card-slot{padding:10px;background:#111;border:2px solid #6e665a;box-shadow:inset 0 0 12px #000}
+.luv-slot-inner{height:130px;position:relative;display:grid;place-items:center;background:radial-gradient(circle,#38332d,#181614 68%);border:1px solid #a88e61}
+.luv-sensor-mesh{width:76px;height:76px;border-radius:50%;border:5px solid #756345;background:repeating-radial-gradient(circle,#242321 0 2px,#5a5144 3px 4px);box-shadow:0 0 0 4px #201d19,0 0 14px #000}
+.luv-contact-pins{position:absolute;bottom:8px;display:flex;gap:8px}.luv-contact-pins i{width:5px;height:13px;background:linear-gradient(90deg,#8d6c35,#f0d38c,#8d6c35);border-radius:1px}
+.luv-slot-inner span{position:absolute;top:7px;font-size:7px;color:#bda779;letter-spacing:.12em}
+.luv-led-row{display:flex;align-items:center;gap:8px;padding-top:8px;color:#a99a7d;font-size:8px}
+.luv-led{width:7px;height:7px;border-radius:50%;background:#35312b;box-shadow:inset 0 0 2px #000}
+.luv-reader[data-state="scanning"] .luv-green,.luv-reader[data-state="loaded"] .luv-green{background:#78d08b;box-shadow:0 0 10px #78d08b}
+.luv-reader[data-state="scanning"] .luv-red{background:#d84b42;box-shadow:0 0 9px #d84b42}
+.luv-reader[data-state="loaded"] .luv-red{background:#d7bd87;box-shadow:0 0 8px #d7bd87}
+.luv-dial-module{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#c8b58d;font-size:7px;letter-spacing:.1em}
+.luv-rotary{width:48px;height:48px;border-radius:50%;border:4px solid #1a1917;background:repeating-conic-gradient(#b2aca2 0 7deg,#55514b 7deg 14deg);box-shadow:0 0 0 2px #b8b0a3,0 4px 5px #000;display:grid;place-items:center}
+.luv-rotary i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0d8cb,#615d55 70%);border:1px solid #242321}
+.luv-wires{display:flex;gap:7px;justify-content:flex-end;padding-right:10px}.luv-wires i{width:38px;height:5px;border-radius:5px;transform:rotate(-16deg);background:#9c2020;box-shadow:0 1px 2px #000}.luv-wires i:nth-child(2){background:#d2a32c;transform:rotate(12deg)}.luv-wires i:nth-child(3){background:#a72d22;transform:rotate(4deg)}
+.luv-console{display:flex;flex-direction:column;gap:13px}.luv-console-head{align-items:center;flex-wrap:wrap}
+.luv-status{font-size:8px;color:#c9c1ad}.luv-status.is-error{color:#ff8a7e}
+.luv-reader-actions{display:flex;flex-wrap:wrap;gap:8px}
+.luv-manual label,.luv-qr-form label{display:block;color:#d7bd87;font-size:8px;letter-spacing:.12em;margin-bottom:6px}
+.luv-manual>div{display:flex;gap:7px}.luv-manual input,.luv-qr-form input{width:100%;min-width:0;min-height:36px;padding:8px;border:1px solid #a58d65;border-radius:2px;background:#e9dcc1;color:#281713;font:12px "IBM Plex Mono",monospace}
+.luv-details{padding:12px;border:1px solid #a58b62;background:#e9dcc1;color:#281713;font:12px/1.5 Georgia,serif}
+.luv-details h3{margin:0 0 5px;color:#4a0000;font-size:19px}.luv-description{font-style:italic;color:#65503d}.luv-wiki-thumb{float:right;width:92px;max-height:92px;object-fit:cover;margin:0 0 8px 12px;border:1px solid #a58b62}.luv-article-link{display:inline-block;color:#4a0000;font:600 9px "IBM Plex Mono",monospace;text-decoration:underline;margin-top:8px}
+.luv-archive-head{border-top:1px solid #675b4a;padding-top:12px}
+.luv-tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:7px;max-height:230px;overflow:auto}
+.luv-tray-item{display:flex;align-items:center;gap:8px;min-width:0;padding:6px;border:1px solid #655844;background:#26211d;color:#e9dcc1;text-align:left;cursor:pointer}
+.luv-tray-item img{width:38px;height:38px;object-fit:cover;background:#170e0b}.luv-tray-copy{display:flex;flex-direction:column;min-width:0;gap:3px}.luv-tray-copy strong{font:600 9px "IBM Plex Mono",monospace;overflow-wrap:anywhere}.luv-tray-copy small{font-size:7px;color:#c9b78f}.luv-empty{grid-column:1/-1;color:#b9a989;font-size:9px;line-height:1.5}
+.luv-camera-wrap{padding:8px;border:1px solid #8e795b;background:#111}.luv-camera-wrap video{display:block;width:100%;max-height:230px;object-fit:cover}
+.luv-qr-tool{border-top:1px solid #675b4a;padding-top:10px;color:#d7bd87;font-size:9px}.luv-qr-tool summary{cursor:pointer;letter-spacing:.12em}.luv-qr-form{display:grid;gap:8px;padding-top:10px}.luv-qr-image{width:180px;height:180px;object-fit:contain;background:#fff;padding:8px}
+.luv-reader[data-state="inserting"] .luv-slot-inner,.luv-reader[data-state="scanning"] .luv-slot-inner{animation:luv-pulse .35s ease-out}.luv-reader[data-state="scanning"] .luv-screen:after{content:"";position:absolute;inset:-30% 0;background:linear-gradient(transparent,#d7bd8733,transparent);animation:luv-scan .6s linear infinite}
+.luv-reader[data-state="loaded"] .luv-sensor-mesh{box-shadow:0 0 0 4px #201d19,0 0 14px #78d08b66}
+.luv-screen.is-scanning #luv-owner-view,.luv-screen.is-scanning #luv-bird-preview{opacity:.25}
+@keyframes luv-pulse{from{filter:brightness(1.8)}to{filter:brightness(1)}}@keyframes luv-scan{from{transform:translateY(-40%)}to{transform:translateY(100%)}}
+.luv-device-foot{padding:12px 4px 0;font-size:8px}
+@media(max-width:760px){.luv-device-body{grid-template-columns:1fr}.luv-hardware{display:grid;grid-template-columns:1fr 1fr;align-items:start}.luv-owner-module,.luv-slot-module{min-width:0}.luv-screen{height:155px}.luv-dial-module,.luv-wires{grid-column:1/-1}.luv-reader-actions .luv-hw-btn{flex:1 1 42%}}
+@media(prefers-reduced-motion:reduce){.luv-reader *{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -1189,5 +1245,6 @@ body { background:#171615; background-image:radial-gradient(ellipse at 50% 0%,#3
   boot();
 })();
 </script>
+<script src="reader.js"></script>
 </body>
 </html>
