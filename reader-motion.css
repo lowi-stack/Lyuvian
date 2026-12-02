@@ -1,0 +1,219 @@
+/* LUV-01 motion skin — visual-only layer; app data and reader controls remain unchanged. */
+:root {
+  --luv-charcoal: #202326;
+  --luv-gunmetal: #343a3e;
+  --luv-shell-light: #c9ccca;
+  --luv-shell-mid: #aeb4b3;
+  --luv-parchment: #e9dcc1;
+  --luv-burgundy: #4a0000;
+  --luv-gold: #d7bd87;
+  --luv-green: #8de0a5;
+  --luv-red: #ef6b63;
+}
+.luv-reader {
+  --luv-live: 0;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--luv-parchment);
+  background:
+    radial-gradient(ellipse at 52% 38%, rgba(255,255,255,.055), transparent 58%),
+    linear-gradient(145deg, #303539, #171a1c 74%);
+  border: 1px solid #596064;
+  border-radius: 22px;
+  padding: clamp(12px, 2.4vw, 24px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.13), inset 0 -8px 18px rgba(0,0,0,.38), 0 18px 44px rgba(0,0,0,.26);
+  transition: background 380ms ease-out, border-color 380ms ease-out, box-shadow 380ms ease-out, color 380ms ease-out;
+}
+.luv-reader::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid rgba(215,189,135,.22);
+  border-radius: 16px;
+  background: repeating-linear-gradient(0deg, transparent 0 27px, rgba(255,255,255,.012) 28px);
+}
+.luv-reader[data-state="inserting"],
+.luv-reader[data-state="scanning"],
+.luv-reader[data-state="loaded"] {
+  --luv-live: 1;
+  color: #25292a;
+  background:
+    radial-gradient(ellipse at 52% 30%, rgba(255,255,255,.8), transparent 64%),
+    linear-gradient(145deg, #e1e2dc, #aeb5b3 65%, #858e8e);
+  border-color: #f1e7d1;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -8px 20px rgba(35,42,44,.22), 0 18px 44px rgba(0,0,0,.28), 0 0 28px rgba(215,189,135,.18);
+}
+.luv-device-top, .luv-device-foot {
+  color: #c5b58f;
+  letter-spacing: .16em;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  transition: color 380ms ease-out;
+}
+.luv-reader[data-state="inserting"] .luv-device-top,
+.luv-reader[data-state="scanning"] .luv-device-top,
+.luv-reader[data-state="loaded"] .luv-device-top,
+.luv-reader[data-state="inserting"] .luv-device-foot,
+.luv-reader[data-state="scanning"] .luv-device-foot,
+.luv-reader[data-state="loaded"] .luv-device-foot { color: #454b4c; }
+.luv-device-body { gap: clamp(12px, 2vw, 22px); }
+.luv-hardware, .luv-console {
+  border-radius: 15px;
+  border: 1px solid rgba(215,189,135,.28);
+  background: linear-gradient(145deg, rgba(255,255,255,.045), rgba(0,0,0,.18));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 8px 18px rgba(0,0,0,.16);
+  transition: background 380ms ease-out, border-color 380ms ease-out;
+}
+.luv-reader[data-state="inserting"] .luv-hardware,
+.luv-reader[data-state="scanning"] .luv-hardware,
+.luv-reader[data-state="loaded"] .luv-hardware,
+.luv-reader[data-state="inserting"] .luv-console,
+.luv-reader[data-state="scanning"] .luv-console,
+.luv-reader[data-state="loaded"] .luv-console {
+  background: linear-gradient(145deg, rgba(255,255,255,.44), rgba(80,88,88,.09));
+  border-color: rgba(74,0,0,.25);
+}
+.luv-module-title, .luv-console-head, .luv-archive-head, .luv-manual label {
+  color: #d7bd87;
+  letter-spacing: .14em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.luv-reader[data-state="inserting"] .luv-module-title,
+.luv-reader[data-state="scanning"] .luv-module-title,
+.luv-reader[data-state="loaded"] .luv-module-title,
+.luv-reader[data-state="inserting"] .luv-console-head,
+.luv-reader[data-state="scanning"] .luv-console-head,
+.luv-reader[data-state="loaded"] .luv-console-head,
+.luv-reader[data-state="inserting"] .luv-archive-head,
+.luv-reader[data-state="scanning"] .luv-archive-head,
+.luv-reader[data-state="loaded"] .luv-archive-head,
+.luv-reader[data-state="inserting"] .luv-manual label,
+.luv-reader[data-state="scanning"] .luv-manual label,
+.luv-reader[data-state="loaded"] .luv-manual label { color: #4a0000; }
+.luv-screen {
+  position: relative;
+  overflow: hidden;
+  border: 5px solid #111719;
+  border-radius: 5px;
+  background: #080d0f;
+  color: #d7bd87;
+  box-shadow: inset 0 0 0 1px #596264, 0 0 0 2px rgba(215,189,135,.36), 0 5px 12px rgba(0,0,0,.35);
+  aspect-ratio: 1;
+  transition: box-shadow 300ms ease-out, background 300ms ease-out;
+}
+.luv-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .14;
+  background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(255,255,255,.34) 3px);
+}
+.luv-reader[data-state="scanning"] .luv-screen,
+.luv-reader[data-state="inserting"] .luv-screen {
+  animation: luv-screen-wake 360ms steps(2, end) infinite;
+  box-shadow: inset 0 0 22px rgba(110,255,160,.18), 0 0 0 2px var(--luv-green), 0 0 20px rgba(110,255,160,.35);
+}
+.luv-reader[data-state="loaded"] .luv-screen {
+  box-shadow: inset 0 0 25px rgba(215,189,135,.2), 0 0 0 2px var(--luv-gold), 0 0 20px rgba(215,189,135,.24);
+}
+#luv-owner-image, #luv-bird-image { image-rendering: pixelated; }
+#luv-bird-preview { display: grid; align-content: center; justify-items: center; gap: 7px; padding: 10px; text-align: center; }
+#luv-bird-image { width: min(68%, 112px); max-height: 92px; object-fit: contain; filter: saturate(.72) contrast(1.12); }
+#luv-bird-pixel-name { max-width: 100%; color: #f1dcae; font: 700 10px/1.25 ui-monospace, monospace; text-transform: uppercase; text-shadow: 0 0 8px rgba(215,189,135,.45); }
+#luv-bird-pixel-desc { color: #b7c8b7; font: 8px/1.3 ui-monospace, monospace; }
+.luv-screen-label { color: #c9b47f; font: 8px/1.3 ui-monospace, monospace; letter-spacing: .12em; }
+.luv-reader[data-state="inserting"] .luv-screen-label,
+.luv-reader[data-state="scanning"] .luv-screen-label,
+.luv-reader[data-state="loaded"] .luv-screen-label { color: #4a0000; }
+.luv-card-slot {
+  position: relative;
+  overflow: hidden;
+  min-height: 122px;
+  border: 1px solid #687174;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #090d0f, #252c2f);
+  box-shadow: inset 0 8px 18px rgba(0,0,0,.78), inset 0 -1px 0 rgba(255,255,255,.1);
+}
+.luv-slot-inner { position: relative; min-height: 120px; }
+.luv-sensor-mesh {
+  position: absolute;
+  inset: 12px 16px;
+  border-radius: 50%;
+  opacity: .55;
+  background: repeating-radial-gradient(circle at center, transparent 0 4px, #596264 5px 6px), radial-gradient(circle, #333b3e, #080c0e 68%);
+}
+.luv-contact-pins { position: absolute; left: 9px; right: 9px; bottom: 9px; display: flex; justify-content: space-around; }
+.luv-contact-pins i { width: 5px; height: 13px; border-radius: 1px; background: linear-gradient(90deg,#806b43,#f2dca6,#8b7449); box-shadow: 0 0 7px rgba(215,189,135,.32); }
+.luv-slot-inner > span { position: absolute; bottom: 28px; left: 0; right: 0; text-align: center; color: #879194; font: 7px ui-monospace, monospace; letter-spacing: .13em; }
+.luv-reader[data-state="inserting"] .luv-card-slot::before,
+.luv-reader[data-state="scanning"] .luv-card-slot::before,
+.luv-reader[data-state="loaded"] .luv-card-slot::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  bottom: 8px;
+  left: -72%;
+  width: 62%;
+  border: 1px solid rgba(215,189,135,.85);
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(74,0,0,.94), rgba(111,20,18,.96));
+  box-shadow: 0 0 18px rgba(215,189,135,.24), inset 0 0 0 3px rgba(215,189,135,.16);
+  transform: skewY(-3deg);
+  animation: luv-card-slide 880ms cubic-bezier(.2,.72,.22,1) forwards;
+}
+.luv-reader[data-state="loaded"] .luv-card-slot::before { left: 16%; width: 68%; animation: none; }
+.luv-led { opacity: .18; transition: opacity 240ms ease-out, box-shadow 240ms ease-out; }
+.luv-reader[data-state="inserting"] .luv-green,
+.luv-reader[data-state="scanning"] .luv-green,
+.luv-reader[data-state="loaded"] .luv-green { opacity: 1; box-shadow: 0 0 7px #8de0a5, 0 0 16px rgba(141,224,165,.65); }
+.luv-reader[data-state="scanning"] .luv-red { opacity: .9; box-shadow: 0 0 8px #ef6b63; }
+.luv-reader[data-state="loaded"] .luv-red { opacity: .25; }
+.luv-rotary { transition: filter 300ms ease-out, transform 300ms ease-out; }
+.luv-reader[data-state="inserting"] .luv-rotary,
+.luv-reader[data-state="scanning"] .luv-rotary,
+.luv-reader[data-state="loaded"] .luv-rotary { filter: brightness(1.35); transform: rotate(18deg); }
+.luv-hw-btn {
+  border: 1px solid rgba(215,189,135,.48) !important;
+  border-radius: 5px !important;
+  background: linear-gradient(180deg, #454b4e, #22282a) !important;
+  color: #eadbbd !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 3px 0 #111719, 0 5px 9px rgba(0,0,0,.22);
+  letter-spacing: .06em;
+  transition: transform 140ms ease, filter 200ms ease, background 300ms ease;
+}
+.luv-hw-btn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 1px 0 #111719; }
+.luv-reader[data-state="inserting"] .luv-hw-btn,
+.luv-reader[data-state="scanning"] .luv-hw-btn,
+.luv-reader[data-state="loaded"] .luv-hw-btn { background: linear-gradient(180deg,#f1eee4,#b9bfbc) !important; color: #4a0000 !important; border-color: #8c7957 !important; }
+.luv-reader input, .luv-reader .luv-wiki-details { border-color: #8f9896; }
+.luv-reader .luv-status { color: #cbb88d; }
+.luv-reader[data-state="inserting"] .luv-status,
+.luv-reader[data-state="scanning"] .luv-status,
+.luv-reader[data-state="loaded"] .luv-status { color: #4a0000; }
+.luv-wires i { filter: drop-shadow(0 0 2px rgba(0,0,0,.35)); }
+@keyframes luv-screen-wake {
+  0%,100% { filter: brightness(1); }
+  35% { filter: brightness(1.75) contrast(1.3); }
+  65% { filter: brightness(.7) contrast(1.8); }
+}
+@keyframes luv-card-slide {
+  0% { left: -72%; opacity: .25; }
+  38% { opacity: 1; }
+  100% { left: 16%; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .luv-reader *, .luv-reader *::before, .luv-reader *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+@media (max-width: 620px) {
+  .luv-reader { border-radius: 15px; padding: 10px; }
+  .luv-device-top, .luv-device-foot { letter-spacing: .08em; font-size: 8px; }
+  .luv-card-slot { min-height: 104px; }
+  .luv-slot-inner { min-height: 102px; }
+}
