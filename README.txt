@@ -1,4 +1,4 @@
-Birdex: put it online, then install it on your iPhone
+Lyuvian: put it online, then install it on your iPhone
 
 1. Upload this whole folder (not the zip) to a free static host:
    - Netlify Drop: go to app.netlify.com/drop and drag the folder in. You get a link.
