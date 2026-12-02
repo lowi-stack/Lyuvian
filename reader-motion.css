@@ -461,3 +461,59 @@
   .luv-reader-actions { grid-template-columns:1fr 1fr; }
   .luv-virtual-head { align-items:flex-start;flex-direction:column; }
 }
+
+
+/* MOBILE-FIRST LUV-01: a vertical handheld instrument, not a desktop deck. */
+#luv-reader {
+  width: min(100%, 620px);
+  margin: 12px auto 22px;
+  padding: 12px;
+  border-radius: 24px;
+}
+#luv-reader .luv-device-top { display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:9px; }
+#luv-reader .luv-device-body { display:flex;flex-direction:column;gap:12px; }
+#luv-reader .luv-hardware {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:11px;
+  border-radius:16px;
+}
+#luv-reader .luv-owner-module,
+#luv-reader .luv-slot-module,
+#luv-reader .luv-dial-module { width:100%;margin:0; }
+#luv-reader .luv-screen { width:100%;aspect-ratio:1.28;max-height:240px; }
+#luv-reader .luv-screen img { width:100%;height:100%;object-fit:cover; }
+#luv-reader .luv-slot-module { order:2; }
+#luv-reader .luv-owner-module { order:1; }
+#luv-reader .luv-dial-module { order:3;display:flex;flex-direction:row;justify-content:space-between;align-items:center;padding:10px 14px; }
+#luv-reader .luv-rotary { width:66px;height:66px;flex:none; }
+#luv-reader .luv-console { width:100%;padding:12px; }
+#luv-reader .luv-console-head { display:flex;flex-direction:column;align-items:flex-start;gap:7px; }
+#luv-reader .luv-reader-actions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px; }
+#luv-reader .luv-hw-btn { min-height:48px;padding:10px 8px;font-size:10px;touch-action:manipulation; }
+#luv-reader .luv-photo-controls { display:grid;grid-template-columns:minmax(0,1fr) 88px; }
+#luv-reader .luv-manual > div { display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:8px; }
+#luv-reader .luv-manual input,
+#luv-reader .luv-qr-form input { min-width:0;width:100%;min-height:46px; }
+#luv-reader .luv-details { margin-top:12px; }
+#luv-reader .luv-wiki-specimen-card { width:100%;max-width:100%; }
+#luv-reader .luv-tray { display:flex;flex-direction:column;gap:8px; }
+#luv-reader .luv-tray-item { width:100%;min-height:58px; }
+#luv-reader .luv-virtual-tray { display:grid;grid-template-columns:1fr;gap:8px; }
+#luv-reader .luv-virtual-tray .luv-tray-item { display:flex;align-items:center;gap:10px;text-align:left; }
+#luv-reader .luv-qr-tool { margin-top:12px; }
+#luv-reader .luv-device-foot { display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:8px; }
+@media (min-width:760px) {
+  #luv-reader { width:min(100%,760px); }
+  #luv-reader .luv-device-body { display:grid;grid-template-columns: minmax(0,.82fr) minmax(0,1.18fr);align-items:start; }
+  #luv-reader .luv-hardware { display:flex; }
+  #luv-reader .luv-console { min-width:0; }
+}
+@media (max-width:390px) {
+  #luv-reader { padding:9px;border-radius:19px; }
+  #luv-reader .luv-reader-actions { gap:7px; }
+  #luv-reader .luv-hw-btn { font-size:9px;letter-spacing:.04em; }
+  #luv-reader .luv-screen { aspect-ratio:1.15; }
+  #luv-reader .luv-device-foot span:nth-child(2) { display:none; }
+}
