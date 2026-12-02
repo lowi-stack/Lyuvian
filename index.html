@@ -437,6 +437,17 @@ body {
 
 
 /* LUV-01 FULL DEVICE REBUILD — oxblood, parchment and champagne metal */
+.card-back { display:none; width:100%; aspect-ratio:2.5/3.55; padding:3.2cqw; border-radius:3cqw; background:#4A0000; border:1px solid #D7BD87; box-shadow:inset 0 0 0 1px #E9DCC1,0 0 0 3px #2C0000; color:#E9DCC1; }
+.card-back:before { content:"";position:absolute;inset:3.2cqw;border:1px solid #D7BD87;clip-path:polygon(0 0,7% 0,7% 3%,93% 3%,93% 0,100% 0,100% 100%,93% 100%,93% 97%,7% 97%,7% 100%,0 100%);pointer-events:none; }
+.card-wrap.is-flipped .card { display:none; }
+.card-wrap.is-flipped .card-back { display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5%;position:relative; }
+.back-orbit { width:76%;aspect-ratio:1;border:1px solid #D7BD87;border-radius:50%;display:grid;place-items:center;position:relative; }
+.back-orbit:before { content:"";position:absolute;inset:7%;border:1px solid #D7BD87;border-radius:50%; }
+.back-orbit:after { content:"";position:absolute;inset:-7%;border:1px dashed #D7BD87;border-radius:50%; }
+.back-orbit svg { width:100%;height:100%; }
+.back-mark { color:#E9DCC1;font:600 4cqw var(--font-mono);letter-spacing:.16em; }
+.back-code { color:#D7BD87;font:2.6cqw var(--font-mono);letter-spacing:.12em;text-align:center; }
+
 :root { --oxblood:#4A0000; --parchment:#E9DCC1; --champagne:#D7BD87; --charcoal:#242321; --case:#77736C; --case-hi:#AAA49A; }
 body { background:#171615; background-image:radial-gradient(ellipse at 50% 0%,#37312C 0%,#171615 62%); color:var(--parchment); }
 .app { width:min(1180px,100% - 24px); max-width:1180px; margin:18px auto; padding:18px; gap:14px; border:1px solid #4B4741; border-radius:22px; background:linear-gradient(145deg,#969087,#5E5A54 48%,#777169); box-shadow:inset 0 2px 2px #D0CBC1, inset 0 -3px 8px #302D29,0 24px 70px #000; }
@@ -682,7 +693,11 @@ body { background:#171615; background-image:radial-gradient(ellipse at 50% 0%,#3
         effect,
         statbar,
         tabs));
-    var wrap = h("div", { class: "card-wrap" }, card);
+    var back = h("div", { class: "card-back" },
+      h("div", { class: "back-orbit" }, svgEl(origamiBirdSvg())),
+      h("div", { class: "back-mark", text: "LYUVIAN / FIELD ARCHIVE" }),
+      h("div", { class: "back-code", text: "LUV-01  •  AVIAN COLLECTION SYSTEM" }));
+    var wrap = h("div", { class: "card-wrap" }, card, back);
     attachTilt(wrap);
     return wrap;
   }
@@ -974,9 +989,14 @@ body { background:#171615; background-image:radial-gradient(ellipse at 50% 0%,#3
         h("button", { class: "btn", type: "button", onclick: closeOverlay }, "Close"));
     }
 
+    var detailCard = buildCard(b);
+    var flipButton = h("button", { class: "btn", type: "button", onclick: function () {
+      detailCard.classList.toggle("is-flipped");
+      flipButton.textContent = detailCard.classList.contains("is-flipped") ? "SHOW FRONT" : "FLIP CARD";
+    } }, "FLIP CARD");
     return h("div", { class: "panel", tabindex: "-1", role: "dialog", "aria-modal": "true", "aria-label": b.name },
       h("div", { class: "detail" },
-        h("div", { class: "detail-card" }, buildCard(b)),
+        h("div", { class: "detail-card" }, detailCard, flipButton),
         h("div", { class: "detail-info" },
           h("div", { class: "d-head" }, h("div", null, h("h2", { text: b.name }), h("p", { text: b.sci || "" }))),
           toggles,
