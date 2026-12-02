@@ -517,3 +517,103 @@
   #luv-reader .luv-screen { aspect-ratio:1.15; }
   #luv-reader .luv-device-foot span:nth-child(2) { display:none; }
 }
+
+
+/* LUV-01 PHYSICAL REFERENCE PASS — left optical bay, right LCD/dial, bottom controls. */
+#luv-reader { position:relative; overflow:visible; }
+#luv-reader::after {
+  content:"";position:absolute;inset:0;z-index:8;pointer-events:none;border-radius:inherit;
+  background:
+    radial-gradient(circle at 17px 17px,#111518 0 2px,#9da3a0 2.7px 3.5px,#454b4e 4px 5px,transparent 5.7px),
+    radial-gradient(circle at calc(100% - 17px) 17px,#111518 0 2px,#9da3a0 2.7px 3.5px,#454b4e 4px 5px,transparent 5.7px),
+    radial-gradient(circle at 17px calc(100% - 17px),#111518 0 2px,#9da3a0 2.7px 3.5px,#454b4e 4px 5px,transparent 5.7px),
+    radial-gradient(circle at calc(100% - 17px) calc(100% - 17px),#111518 0 2px,#9da3a0 2.7px 3.5px,#454b4e 4px 5px,transparent 5.7px);
+}
+#luv-reader .luv-device-body { display:flex;flex-direction:column;gap:12px; }
+#luv-reader .luv-hardware {
+  display:grid;
+  grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);
+  grid-template-rows:auto auto auto;
+  align-items:stretch;gap:10px;
+  padding:15px 13px 18px;
+  border-radius:19px;
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 4px),
+    linear-gradient(145deg,#454b4e 0%,#24292c 24%,#15191c 75%,#30363a 100%);
+}
+#luv-reader .luv-slot-module { grid-column:1;grid-row:1 / span 2;min-width:0;display:flex;flex-direction:column; }
+#luv-reader .luv-owner-module { grid-column:2;grid-row:1;min-width:0; }
+#luv-reader .luv-dial-module { grid-column:2;grid-row:2;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px; }
+#luv-reader .luv-card-slot { flex:1;min-height:238px;position:relative; }
+#luv-reader .luv-slot-inner { min-height:222px;height:100%; }
+#luv-reader .luv-slot-module::after {
+  content:"";position:absolute;left:-5px;top:38px;bottom:34px;width:10px;
+  border:1px solid #858b88;border-right:0;border-radius:5px 0 0 5px;
+  background:linear-gradient(90deg,#0c0f11,#727a7a 45%,#24292b);
+  box-shadow:0 2px 4px #080a0b;
+}
+#luv-reader .luv-slot-module { box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 1px 0 rgba(255,255,255,.13); }
+#luv-reader .luv-screen { width:100%;aspect-ratio:1;max-height:none; }
+#luv-reader .luv-photo-controls { display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:5px; }
+#luv-reader .luv-photo-controls .luv-hw-btn { min-width:0;min-height:36px;padding:5px 3px;font-size:7px; }
+#luv-reader .luv-rotary { width:72px;height:72px; }
+#luv-reader .luv-bottom-buttons {
+  grid-column:1 / -1;grid-row:3;display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  padding:8px 4px 1px;margin-top:1px;border-top:1px solid rgba(0,0,0,.55);
+}
+#luv-reader .luv-bottom-buttons .luv-hw-btn {
+  min-height:43px;border-radius:999px!important;
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.24),inset 0 -3px 5px rgba(0,0,0,.48),0 4px 0 #090b0d,0 7px 10px rgba(0,0,0,.38)!important;
+}
+#luv-reader .luv-bottom-buttons .luv-hw-btn:active { transform:translateY(3px);box-shadow:inset 0 3px 6px rgba(0,0,0,.55),0 1px 0 #090b0d!important; }
+#luv-reader .luv-wires {
+  position:absolute;z-index:2;right:-11px;bottom:-19px;width:55px;height:32px;
+  display:block;pointer-events:none;
+}
+#luv-reader .luv-wires i {
+  position:absolute;top:0;width:31px;height:26px;border:3px solid #a51618;
+  border-left-color:transparent;border-bottom-color:transparent;border-radius:50%;
+  background:transparent;filter:drop-shadow(0 2px 1px rgba(0,0,0,.6));
+}
+#luv-reader .luv-wires i:nth-child(1) { left:0;transform:rotate(30deg);border-top-color:#d42d2d;border-right-color:#9c1116; }
+#luv-reader .luv-wires i:nth-child(2) { left:19px;top:6px;transform:rotate(205deg);border-top-color:#f0c84c;border-right-color:#b68a1d; }
+#luv-reader .luv-wires i:nth-child(3) { display:none; }
+#luv-reader .luv-hardware::before {
+  content:"↑";position:absolute;right:-7px;top:49%;z-index:3;
+  width:20px;height:35px;display:grid;place-items:center;
+  color:#d7bd87;font:700 10px ui-monospace,monospace;
+  border:1px solid #080b0d;border-radius:3px;
+  background:linear-gradient(90deg,#111518,#596165,#202629);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),2px 2px 4px rgba(0,0,0,.4);
+}
+#luv-reader .luv-device-foot { position:relative;padding-bottom:12px; }
+#luv-reader .luv-device-foot::before {
+  content:"";display:block;width:76px;height:6px;flex:none;border-radius:3px;
+  background:repeating-linear-gradient(90deg,#090c0e 0 2px,#626a6c 2px 3px,#15191b 3px 6px);
+  box-shadow:inset 0 1px 1px #000,0 1px 0 rgba(255,255,255,.2);
+}
+#luv-reader .luv-sensor-mesh {
+  background:
+    radial-gradient(circle at 50% 50%,#050809 0 15%,transparent 16%),
+    repeating-radial-gradient(circle at center,transparent 0 3px,#7a8584 4px 5px),
+    radial-gradient(circle,#384144,#090d0f 70%);
+  box-shadow:inset 0 0 16px #000,0 0 0 3px rgba(0,0,0,.35);
+}
+#luv-reader .luv-card-slot { background:linear-gradient(180deg,#07090a,#1c2225); }
+#luv-reader .luv-contact-pins i { height:17px;width:6px;background:linear-gradient(90deg,#765a2e,#f4d98b 42%,#9a7136); }
+#luv-reader .luv-slot-module .luv-module-title { margin-bottom:7px; }
+#luv-reader .luv-reader-actions { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#luv-reader .luv-reader-actions .luv-hw-btn { min-width:0;min-height:44px;padding:8px 5px;font-size:8px; }
+@media (max-width:390px) {
+  #luv-reader { padding:10px;border-radius:21px; }
+  #luv-reader .luv-hardware { grid-template-columns:minmax(0,1.03fr) minmax(0,.97fr);gap:7px;padding:12px 9px 15px; }
+  #luv-reader .luv-owner-module,#luv-reader .luv-slot-module,#luv-reader .luv-dial-module { padding:8px; }
+  #luv-reader .luv-card-slot { min-height:214px; }
+  #luv-reader .luv-slot-inner { min-height:198px; }
+  #luv-reader .luv-rotary { width:62px;height:62px; }
+  #luv-reader .luv-reader-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (min-width:760px) {
+  #luv-reader .luv-device-body { display:flex; }
+  #luv-reader .luv-hardware { width:min(100%,520px);align-self:center; }
+}

@@ -98,34 +98,82 @@
     s = s.replace(/^https?:\/\/en\.wikipedia\.org\/wiki\//i, "").replace(/_/g, " ").replace(/^\s+|\s+$/g, "");
     return s;
   }
+  var jsonpCounter = 0;
+  function wikiPageToBird(page) {
+    if (!page || page.missing !== undefined) throw new Error("No matching Wikipedia page. Check the spelling.");
+    return {
+      title: page.title,
+      extract: page.extract || "",
+      description: "",
+      thumbnail: page.thumbnail ? { source: page.thumbnail.source, width: page.thumbnail.width, height: page.thumbnail.height } : null,
+      content_urls: { desktop: { page: page.fullurl || ("https://en.wikipedia.org/wiki/" + encodeURIComponent(page.title.replace(/ /g, "_"))) } }
+    };
+  }
+  function pageFromPayload(payload) {
+    var pages = payload && payload.query && payload.query.pages;
+    return pages ? pages[Object.keys(pages)[0]] : null;
+  }
+  function fetchJson(url, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () { reject(new Error("Wikipedia request timed out.")); }, timeoutMs || 10000);
+      fetch(url, { headers: { "Accept": "application/json" }, cache: "no-store" }).then(function (response) {
+        if (!response.ok) throw new Error("Wikipedia returned " + response.status + ".");
+        return response.json();
+      }).then(function (data) { clearTimeout(timer); resolve(data); }, function (error) { clearTimeout(timer); reject(error); });
+    });
+  }
+  function wikiJsonp(title) {
+    return new Promise(function (resolve, reject) {
+      var callbackName = "__lyuvianWikiCallback" + (++jsonpCounter);
+      var script = document.createElement("script");
+      var timer = setTimeout(function () { cleanup(); reject(new Error("Wikipedia did not respond. Check Safari's content blockers or network connection.")); }, 12000);
+      function cleanup() {
+        clearTimeout(timer);
+        try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+      window[callbackName] = function (payload) { cleanup(); resolve(payload); };
+      script.onerror = function () { cleanup(); reject(new Error("Safari could not load Wikipedia. Check your connection and content-blocker settings.")); };
+      script.src = "https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=extracts%7Cpageimages%7Cinfo&exintro=1&explaintext=1&piprop=thumbnail&pithumbsize=900&inprop=url&titles=" + encodeURIComponent(title) + "&callback=" + encodeURIComponent(callbackName);
+      script.async = true;
+      document.head.appendChild(script);
+    });
+  }
   async function lookup(raw, animate) {
-    var title = normalizeTitle(raw); if (!title) { status("ENTER A BIRD NAME OR WIKIPEDIA TITLE.", true); return; }
-    if (state.busy) return; state.busy = true; status("CONNECTING TO WIKIPEDIA…");
-    setMode("scanning");
+    var title = normalizeTitle(raw);
+    if (!title) { status("ENTER A BIRD NAME OR WIKIPEDIA TITLE.", true); return; }
+    if (state.busy) return;
+    state.busy = true; status("CONNECTING TO WIKIPEDIA…"); setMode("scanning");
     try {
-      var c = cache(), key = title.toLowerCase(), bird = c[key]; if (bird && bird.type === "disambiguation") bird = null;
+      var c = cache(), key = title.toLowerCase(), bird = c[key];
+      if (bird && (!bird.title || bird.type === "disambiguation")) bird = null;
       if (!bird) {
-        var url = "https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title.replace(/ /g, "_"));
-        var res;
-        try { res = await fetch(url, { headers: { "Accept": "application/json" } }); } catch (_) { res = null; }
-        if (res && res.ok) {
-          bird = await res.json();
-        } else {
-          // Fallback to the MediaWiki API if the REST summary endpoint is unavailable.
-          var api = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=extracts%7Cpageimages%7Cinfo&exintro=1&explaintext=1&piprop=thumbnail&pithumbsize=900&inprop=url&titles=" + encodeURIComponent(title);
-          var fallback = await fetch(api, { headers: { "Accept": "application/json" } });
-          if (!fallback.ok) throw new Error("Wikipedia could not be reached (" + fallback.status + "). Check your connection and try again.");
-          var payload = await fallback.json(), pages = payload.query && payload.query.pages, page = pages && pages[Object.keys(pages)[0]];
-          if (!page || page.missing !== undefined) throw new Error("No matching Wikipedia page. Check the spelling.");
-          bird = { title: page.title, extract: page.extract || "", description: "", thumbnail: page.thumbnail ? { source: page.thumbnail.source, width: page.thumbnail.width, height: page.thumbnail.height } : null, content_urls: { desktop: { page: page.fullurl || ("https://en.wikipedia.org/wiki/" + encodeURIComponent(page.title.replace(/ /g, "_"))) } } };
+        var summaryUrl = "https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title.replace(/ /g, "_"));
+        var summaryError = null;
+        try {
+          bird = await fetchJson(summaryUrl, 10000);
+          if (!bird || !bird.title) throw new Error("Wikipedia returned an incomplete summary.");
+        } catch (error) {
+          summaryError = error;
+          var apiUrl = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=extracts%7Cpageimages%7Cinfo&exintro=1&explaintext=1&piprop=thumbnail&pithumbsize=900&inprop=url&titles=" + encodeURIComponent(title);
+          try {
+            bird = wikiPageToBird(pageFromPayload(await fetchJson(apiUrl, 10000)));
+          } catch (apiError) {
+            try { bird = wikiPageToBird(pageFromPayload(await wikiJsonp(title))); }
+            catch (jsonpError) {
+              throw new Error("Wikipedia lookup failed in this browser. " + (jsonpError.message || apiError.message || summaryError.message || "Please check your connection and try again."));
+            }
+          }
         }
         if (bird.type === "disambiguation") throw new Error("That title has multiple meanings. Try the full bird name.");
         c[key] = bird; write(KEYS.cache, c);
       }
       status("SPECIMEN DATA ACQUIRED / " + bird.title.toUpperCase());
       showBird(bird, animate !== false);
-    } catch (e) { setMode("idle"); status(e.message || "Lookup failed. Try again when online.", true); }
-    finally { state.busy = false; }
+    } catch (error) {
+      setMode("idle");
+      status(error && error.message ? error.message : "Lookup failed. Try again when online.", true);
+    } finally { state.busy = false; }
   }
   function renderTray() {
     var tray = $("#luv-tray"); if (!tray) return; tray.replaceChildren();
@@ -181,8 +229,8 @@
     root.innerHTML = '<div class="luv-device-top"><span>LYUVIAN / OPTICAL FIELD READER</span><span class="luv-model">LUV—01 / REV 02</span></div>' +
       '<div class="luv-device-body"><aside class="luv-hardware"><div class="luv-owner-module"><div class="luv-module-title">MINI-LED / OWNER DISPLAY</div><div class="luv-screen" id="luv-screen-content"><div id="luv-owner-view"><img id="luv-owner-image" alt="Owner photo" hidden><div id="luv-owner-empty">LYUVIAN<br>FIELD<br>ARCHIVE</div></div><div id="luv-bird-preview" hidden><img id="luv-bird-image" alt="" hidden><strong id="luv-bird-pixel-name"></strong><small id="luv-bird-pixel-desc"></small></div><span class="luv-scanlines"></span></div><div class="luv-screen-label" id="luv-screen-label">LYUVIAN / STANDBY</div><div class="luv-photo-controls"><label class="luv-hw-btn">UPLOAD OWNER PHOTO<input id="luv-owner-file" type="file" accept="image/png,image/jpeg,image/webp" hidden></label><button class="luv-hw-btn" id="luv-photo-reset" type="button">RESET</button></div></div>' +
       '<div class="luv-slot-module"><div class="luv-module-title">CARD INTERFACE / SLOT 01</div><div class="luv-card-slot"><div class="luv-slot-inner"><div class="luv-sensor-mesh" id="luv-sensor-mesh"></div><div class="luv-contact-pins"><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="luv-slot-empty-label">OPTICAL / NFC SENSOR ARRAY</span><article class="luv-seated-card" id="luv-seated-card" hidden><div class="luv-seated-card-top"><b id="luv-slot-number">LYV / 001</b><span>✦</span></div><img id="luv-slot-art" alt="" hidden><strong id="luv-slot-title">SPECIMEN</strong><small>LYUVIAN / AVIAN FIELD CARD</small></article></div></div><div class="luv-led-row"><i class="luv-led luv-green"></i><i class="luv-led luv-red"></i><span>LINK / READ / ERROR</span></div></div>' +
-      '<div class="luv-dial-module"><span>MODE SELECT / ROTARY</span><button class="luv-rotary" id="luv-mode-dial" type="button" aria-label="Rotate reader mode"><i></i></button><span id="luv-dial-mode">SCAN • BINDER • SEARCH</span></div><div class="luv-wires"><i></i><i></i><i></i></div></aside>' +
-      '<main class="luv-console"><div class="luv-console-head"><span>SPECIMEN READER</span><span class="luv-status" id="luv-status">SYSTEM READY / AWAITING CARD</span></div><div class="luv-reader-actions"><button class="luv-hw-btn luv-primary" id="luv-camera-start" type="button">SCAN QR</button><button class="luv-hw-btn" id="luv-eject" type="button" disabled>EJECT</button><button class="luv-hw-btn" id="luv-binder-control" type="button">DEX / BINDER</button><button class="luv-hw-btn" id="luv-search-control" type="button">SEARCH</button><label class="luv-hw-btn luv-qr-upload">LOAD QR IMAGE<input id="luv-qr-file" type="file" accept="image/*" hidden></label></div>' +
+      '<div class="luv-dial-module"><span>MODE SELECT / ROTARY</span><button class="luv-rotary" id="luv-mode-dial" type="button" aria-label="Rotate reader mode"><i></i></button><span id="luv-dial-mode">SCAN • BINDER • SEARCH</span></div><div class="luv-bottom-buttons"><button class="luv-hw-btn luv-primary" id="luv-camera-start" type="button">SCAN QR</button><button class="luv-hw-btn" id="luv-eject" type="button" disabled>EJECT</button></div><div class="luv-wires"><i></i><i></i><i></i></div></aside>' +
+      '<main class="luv-console"><div class="luv-console-head"><span>SPECIMEN READER</span><span class="luv-status" id="luv-status">SYSTEM READY / AWAITING CARD</span></div><div class="luv-reader-actions"><button class="luv-hw-btn" id="luv-binder-control" type="button">DEX / BINDER</button><button class="luv-hw-btn" id="luv-search-control" type="button">SEARCH</button><label class="luv-hw-btn luv-qr-upload">LOAD QR IMAGE<input id="luv-qr-file" type="file" accept="image/*" hidden></label></div>' +
       '<div class="luv-manual"><label for="luv-search">MANUAL SPECIMEN LOOKUP</label><div><input id="luv-search" type="search" placeholder="Golden eagle / Wikipedia title"><button class="luv-hw-btn" id="luv-search-go" type="button">READ</button></div></div><div id="luv-camera-wrap" class="luv-camera-wrap" hidden><video id="luv-camera" playsinline muted></video><button class="luv-hw-btn" id="luv-camera-stop" type="button">STOP CAMERA</button></div>' +
       '<section class="luv-details" id="luv-wiki-details" hidden></section><div class="luv-archive-head"><span>SCANNED DEX / BINDER</span><span id="luv-tray-count">000 ARCHIVED</span></div><div class="luv-tray" id="luv-tray"></div><div class="luv-virtual-head"><span>VIRTUAL CARD TRAY / TEST LOADS</span><small>LOAD A SPECIMEN INTO THE READER</small></div><div class="luv-virtual-tray"><button class="luv-tray-item" type="button" data-virtual-bird="Golden eagle"><span class="luv-virtual-art">✦</span><span class="luv-tray-copy"><strong>Golden eagle</strong><small>VIRTUAL SPECIMEN / 001</small></span></button><button class="luv-tray-item" type="button" data-virtual-bird="Barn owl"><span class="luv-virtual-art">✧</span><span class="luv-tray-copy"><strong>Barn owl</strong><small>VIRTUAL SPECIMEN / 002</small></span></button><button class="luv-tray-item" type="button" data-virtual-bird="Northern cardinal"><span class="luv-virtual-art">✦</span><span class="luv-tray-copy"><strong>Northern cardinal</strong><small>VIRTUAL SPECIMEN / 003</small></span></button></div>' +
       '<details class="luv-qr-tool"><summary>QR PRINT UTILITY</summary><div class="luv-qr-form"><label for="luv-qr-title">WIKIPEDIA TITLE</label><input id="luv-qr-title" placeholder="e.g. Golden eagle"><button class="luv-hw-btn" id="luv-qr-generate" type="button">GENERATE QR</button><div id="luv-qr-output"></div></div></details></main></div><div class="luv-device-foot"><span>LYUVIAN ENGINEERED</span><span>DISCOVER / DOCUMENT / COLLECT</span><span>POWER ● 98%</span></div>';

@@ -1240,7 +1240,7 @@ body { background:#171615; background-image:radial-gradient(ellipse at 50% 0%,#3
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
     }).catch(function (e) { console.error(e); say("Couldn't open the saved cards on this device.", true); });
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+      window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").then(function (registration) { if (registration && registration.update) registration.update().catch(function () {}); }).catch(function () {}); });
     }
   }
   boot();
