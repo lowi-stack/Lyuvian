@@ -661,7 +661,7 @@ body { background:#171615; background-image:radial-gradient(ellipse at 50% 0%,#3
   function buildCard(b) {
     var seen = !!b.seen, phases = phaseState(b), completed = phases.filter(Boolean).length;
     var art = h("div", { class: "c-art" });
-    if (b.photo && /^data:image\\//.test(b.photo)) art.append(h("img", { src: b.photo, alt: "Photo of " + b.name }));
+    if (b.photo && /^data:image\//.test(b.photo)) art.append(h("img", { src: b.photo, alt: "Photo of " + b.name }));
     else art.append(svgEl(origamiBirdSvg()));
     var name = h("h3", { text: b.name });
     var number = h("span", { class: "card-index", text: String(b.no || 0).padStart(3,"0") });
