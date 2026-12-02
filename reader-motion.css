@@ -351,3 +351,29 @@
   .luv-reader[data-state="idle"] .luv-green,
   .luv-reader[data-state="idle"] .luv-red { animation: none !important; }
 }
+
+
+/* Wikipedia specimen card: use the page's real thumbnail, independent of sightings. */
+.luv-wiki-specimen-card {
+  width: min(100%, 330px); margin: 2px auto 18px; padding: 9px; color: #E9DCC1;
+  background: #4A0000; border: 1px solid #D7BD87; border-radius: 11px;
+  box-shadow: inset 0 0 0 1px rgba(233,220,193,.22), 0 8px 20px rgba(0,0,0,.24);
+}
+.luv-wiki-card-frame { display:flex; flex-direction:column; gap:7px; min-width:0; padding:9px; border:1px solid #D7BD87; background:#4A0000; }
+.luv-wiki-card-head { display:grid; grid-template-columns:34px minmax(0,1fr) 30px; align-items:center; gap:7px; }
+.luv-wiki-card-index { display:grid; place-items:center; aspect-ratio:1; color:#4A0000; background:#E9DCC1; font:700 9px ui-monospace,monospace; }
+.luv-wiki-card-name { min-width:0; padding:6px 4px; overflow-wrap:anywhere; text-align:center; color:#4A0000; background:#E9DCC1; font:700 15px/1.15 Georgia,serif; }
+.luv-wiki-card-emblem { display:grid; place-items:center; aspect-ratio:1; border:1px solid #D7BD87; border-radius:50%; color:#4A0000; background:#E9DCC1; }
+.luv-wiki-card-meta { color:#D7BD87; font:8px ui-monospace,monospace; letter-spacing:.08em; }
+.luv-wiki-card-art { position:relative; width:100%; aspect-ratio:1.12; overflow:hidden; display:grid; place-items:center; border:1px solid #D7BD87; outline:1px solid rgba(215,189,135,.65); outline-offset:2px; background:#210000; }
+.luv-wiki-card-image { display:block; width:100%; height:100%; object-fit:contain; background:#210000; }
+.luv-wiki-card-art-fallback { color:#D7BD87; font:700 20px/1.5 ui-monospace,monospace; letter-spacing:.18em; text-align:center; }
+.luv-wiki-card-notes { min-height:68px; padding:8px 10px; border:1px solid #D7BD87; background:#E9DCC1; color:#281713; font:12px/1.35 Georgia,serif; }
+.luv-wiki-card-notes small { color:#4A0000; font:700 8px ui-monospace,monospace; letter-spacing:.1em; }
+.luv-wiki-card-notes p { margin:5px 0 0; }
+.luv-wiki-card-stats { display:grid; grid-template-columns:1fr 1fr; border:1px solid #D7BD87; color:#E9DCC1; font:8px ui-monospace,monospace; text-align:center; }
+.luv-wiki-card-stats span { padding:7px 3px; }
+.luv-wiki-card-stats span + span { border-left:1px solid #D7BD87; }
+.luv-wiki-card-phases { display:grid; grid-template-columns:repeat(5,1fr); gap:3px; }
+.luv-wiki-card-phases span { padding:4px 2px; color:#D7BD87; background:#300000; border:1px solid #D7BD87; text-align:center; font:700 8px ui-monospace,monospace; }
+.luv-wiki-card-phases span.is-complete { color:#4A0000; background:#E9DCC1; }
