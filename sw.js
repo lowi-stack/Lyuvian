@@ -1,6 +1,6 @@
-// Birdex service worker: keeps the app and its fonts so it opens with no signal.
+// Lyuvian service worker: keeps the app and its fonts so it opens with no signal.
 // To ship an update, change VERSION and re-upload the folder.
-var VERSION = "birdex-v1";
+var VERSION = "lyuvian-v2";
 var CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", function (e) {

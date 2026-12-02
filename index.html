@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#E7ECF2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E1520" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#E9DCC1">
+
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Birdex">
+<meta name="apple-mobile-web-app-title" content="Lyuvian">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>Birdex</title>
+<title>Lyuvian — Bird Collection Companion</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <style>
 /* Layout: a binder page. Header with deck progress, a toolbar, then a grid of trading cards. Opening a card shows it large beside a field-notes sheet. */
@@ -218,7 +218,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .c-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 2cqw; font-size: 3.3cqw; line-height: 1.2; color: #1D2A38; }
 .c-foot i { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .c-foot b { flex: none; font: 500 3.3cqw/1.2 var(--font-mono); letter-spacing: .02em; }
-
 /* overlay */
 .overlay {
   position: fixed; inset: 0; z-index: 20; background: var(--scrim); overflow: auto; display: grid; place-items: center;
@@ -278,6 +277,164 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .card, .bar span, .card[data-seen="1"] .c-art::after { transition: none; }
 }
+
+/* LYUVIAN INDUSTRIAL CASSETTE-FUTURISM INTERFACE */
+:root {
+  --bg: #E9DCC1;
+  --surface: #F2E8D5;
+  --surface-2: #D4C5A9;
+  --ink: #281713;
+  --ink-2: #725D4B;
+  --line: #9B8972;
+  --accent: #4A0000;
+  --accent-ink: #E9DCC1;
+  --focus: #8A4A32;
+  --good: #47734B;
+  --bad: #9A2929;
+  --scrim: rgba(24, 10, 8, .78);
+  --card-shadow: 0 2px 0 rgba(50, 28, 18, .35), 0 10px 24px rgba(50, 28, 18, .22);
+  --font-display: "IBM Plex Mono", ui-monospace, monospace;
+}
+:root, :root[data-theme="dark"] {
+  color-scheme: light;
+}
+body {
+  background-color: #211A17;
+  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0 1px, transparent 1px 7px);
+  color: var(--ink);
+}
+.app {
+  max-width: 1180px;
+  margin: 18px auto;
+  padding: 18px;
+  background: #B8AA93;
+  border: 2px solid #6D6255;
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 16px 48px rgba(0,0,0,.45);
+  position: relative;
+}
+.app::before, .app::after {
+  content: "";
+  position: absolute;
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #E8E0D2 0 18%, #62594F 22% 58%, #292521 65%);
+  box-shadow: 0 0 0 1px rgba(30,20,15,.35);
+  top: 8px;
+}
+.app::before { left: 8px; }
+.app::after { right: 8px; }
+.top {
+  align-items: center;
+  padding: 22px 20px;
+  border: 2px solid #2C0807;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #5B1713, #350000 72%);
+  color: #E9DCC1;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 4px 0 rgba(35,0,0,.35);
+}
+.title { padding-left: 2px; }
+.title::before {
+  content: "LUV-01  /  TRADING CARD SCANNER";
+  display: block;
+  margin-bottom: 7px;
+  color: #D0B99A;
+  font: 500 10px/1.2 var(--font-mono);
+  letter-spacing: .16em;
+}
+.title h1 {
+  color: #F0E4CE;
+  font: 700 clamp(27px, 5vw, 42px)/1 var(--font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.sub { color: #D7C4A7; font: 11px/1.5 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.summary { padding: 10px 12px; border: 1px solid rgba(233,220,193,.32); background: rgba(15,0,0,.18); }
+.count, .count b, .sync { color: #E9DCC1; }
+.bar { background: rgba(233,220,193,.22); border: 1px solid rgba(233,220,193,.3); border-radius: 2px; }
+.bar span { background: #D5A45B; border-radius: 1px; }
+.btn {
+  border-radius: 3px;
+  border: 1px solid #766A5A;
+  background: linear-gradient(#F5EBD9, #D7C8AE);
+  color: #2B1712;
+  box-shadow: 0 2px 0 #786B59, inset 0 1px 0 rgba(255,255,255,.8);
+  font: 500 12px/1.2 var(--font-mono);
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+.btn:hover { background: linear-gradient(#FFF4DF, #E1D0B3); }
+.btn.primary {
+  background: linear-gradient(#6B1511, #420000);
+  border-color: #2A0000;
+  color: #F1E3CB;
+  box-shadow: 0 2px 0 #260000, inset 0 1px 0 rgba(255,255,255,.18);
+}
+.btn[aria-pressed="true"] { background: #4A0000; color: #E9DCC1; border-color: #300000; }
+.toolbar {
+  padding: 12px;
+  border: 1px solid #8E7E67;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #D5C7AE, #BBAA8E);
+  box-shadow: inset 0 1px 2px rgba(255,255,255,.55);
+}
+.input, .select, .textarea {
+  border-radius: 3px;
+  border: 1px solid #9B8972;
+  background: #F2E8D5;
+  color: #281713;
+  box-shadow: inset 0 2px 4px rgba(60,35,20,.1);
+}
+.notice {
+  border-radius: 4px;
+  background: #F2E8D5;
+  border: 1px dashed #8B7560;
+}
+.grid { gap: 24px 18px; }
+.card-wrap { filter: drop-shadow(0 7px 7px rgba(45,20,12,.22)); }
+.card {
+  border-radius: 2px;
+  padding: 2.6cqw;
+  background: linear-gradient(145deg, #E9DCC1, #9C8A72 48%, #E9DCC1);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), 0 0 0 2px #4A0000, 0 0 0 4px #B8A88E;
+}
+.card-inner {
+  border-radius: 1px;
+  background: #E9DCC1;
+  border: 1px solid #6D201A;
+  padding: 2.1cqw;
+}
+.c-name {
+  border-radius: 1px;
+  background: #F3E8D2;
+  border-color: #4A0000;
+}
+.c-name h3 { font-family: Georgia, "Times New Roman", serif; }
+.c-art { border-color: #4A0000; box-shadow: 0 0 0 .4cqw #D6C39F; }
+.c-text { border-radius: 1px; }
+.overlay { backdrop-filter: blur(5px); }
+.panel {
+  border-radius: 5px;
+  border: 2px solid #7B6853;
+  background: #E9DCC1;
+  box-shadow: 0 12px 45px rgba(0,0,0,.4), inset 0 1px 0 #FFF7E8;
+}
+.facts div, .sightings li {
+  border-radius: 3px;
+  background: #F2E8D5;
+  border-color: #B7A58B;
+}
+.sec h3, .facts dt { color: #6D201A; }
+.form h2, .d-head h2 { color: #4A0000; }
+.thumb { border-radius: 3px; }
+.status { font-family: var(--font-mono); }
+.app > .status::before { content: "● "; color: #5B8A42; }
+@media (max-width: 720px) {
+  .app { margin: 0; padding: 12px; border-radius: 0; border-left: 0; border-right: 0; }
+  .top { padding: 17px 14px; }
+  .summary { flex-basis: 100%; max-width: none; }
+}
+
 </style>
 </head>
 <body>
@@ -437,8 +594,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   var ui = { mode: null, id: null, confirm: false };
   var filt = { q: "", status: "all", hab: "all", sort: "no" };
   var lastFocus = null;
-  var els = {};
-  var statusTimer = null;
+  var els = {};  var statusTimer = null;
 
   function previewing() { return !(ready && birds.length > 0); }
   function allList() { return previewing() ? SAMPLES : birds; }
@@ -523,12 +679,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
   function doExport(msg) {
     if (!birds.length) { msg.textContent = "Nothing to export yet."; return; }
     var payload = JSON.stringify({ app: "birdex", version: 1, exported: new Date().toISOString(), birds: birds }, null, 1);
-    var name = "birdex-backup-" + todayIso() + ".json";
+    var name = "lyuvian-backup-" + todayIso() + ".json";
     var blob = new Blob([payload], { type: "application/json" });
     var f = null;
     try { f = new File([blob], name, { type: "application/json" }); } catch (e) {}
     if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
-      navigator.share({ files: [f], title: "Birdex backup" }).then(function () { msg.textContent = "Backup shared."; }, function (err) {
+      navigator.share({ files: [f], title: "Lyuvian backup" }).then(function () { msg.textContent = "Backup shared."; }, function (err) {
         if (err && err.name === "AbortError") return;
         download(blob, name, msg);
       });
@@ -552,7 +708,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
         return good.reduce(function (p, b) { return p.then(function () { return persist(b); }); }, Promise.resolve()).then(function () {
           msg.textContent = "Imported " + good.length + " card" + (good.length === 1 ? "" : "s") + ".";
         });
-      }).catch(function () { msg.textContent = "That file isn't a Birdex backup."; });
+      }).catch(function () { msg.textContent = "That file isn't a Lyuvian backup."; });
     });
     return h("div", { class: "panel", tabindex: "-1", role: "dialog", "aria-modal": "true", "aria-label": "Backup", style: "width:min(520px,100%)" },
       h("div", { class: "form" },
@@ -658,7 +814,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
     var prev = previewing();
     var hb = HAB[b.habitat] || HAB.forest;
     var sights = (b.sightings || []).slice().sort(function (x, y) { return (y.date || "").localeCompare(x.date || ""); });
-
     var toggles = h("div", { class: "row" },
       h("button", { class: "btn", type: "button", "data-key": "t-seen", "aria-pressed": b.seen ? "true" : "false", disabled: prev, onclick: function () { patch(b, { seen: !b.seen }); } }, b.seen ? "Seen" : "Mark as seen"),
       h("button", { class: "btn", type: "button", "data-key": "t-studied", "aria-pressed": b.studied ? "true" : "false", disabled: prev, onclick: function () { patch(b, { studied: !b.studied }); } }, b.studied ? "Studied" : "Mark as studied"));
@@ -868,7 +1023,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
     app.append(
       h("header", { class: "top" },
-        h("div", { class: "title" }, h("h1", { text: "Birdex" }), h("p", { class: "sub", text: "Birds I've studied and seen" })),
+        h("div", { class: "title" }, h("h1", { text: "Lyuvian" }), h("p", { class: "sub", text: "Birds I've studied and seen" })),
         h("div", { class: "summary" }, els.count, h("div", { class: "bar", role: "presentation" }, els.fill), els.sync),
         h("div", { class: "row" }, els.backupBtn, els.newBtn)),
       els.status,
@@ -877,8 +1032,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
       els.grid,
       els.overlay);
 
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && ui.mode) closeOverlay(); });
-  }
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && ui.mode) closeOverlay(); });  }
 
   function boot() {
     buildShell();
