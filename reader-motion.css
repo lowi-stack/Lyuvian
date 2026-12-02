@@ -377,3 +377,87 @@
 .luv-wiki-card-phases { display:grid; grid-template-columns:repeat(5,1fr); gap:3px; }
 .luv-wiki-card-phases span { padding:4px 2px; color:#D7BD87; background:#300000; border:1px solid #D7BD87; text-align:center; font:700 8px ui-monospace,monospace; }
 .luv-wiki-card-phases span.is-complete { color:#4A0000; background:#E9DCC1; }
+
+
+/* LUV-01 SKEUOMORPHIC HARDWARE PASS — layered molded shell, recessed modules and physical controls. */
+.luv-reader {
+  --luv-live: 0;
+  border: 1px solid #080a0c;
+  border-radius: 28px;
+  padding: clamp(14px, 2.5vw, 28px);
+  background:
+    radial-gradient(ellipse at 18% 4%, rgba(255,255,255,.13), transparent 35%),
+    repeating-linear-gradient(115deg, rgba(255,255,255,.012) 0 1px, transparent 1px 4px),
+    linear-gradient(145deg,#292d31 0%,#17191c 44%,#303438 100%);
+  box-shadow: inset 0 2px 2px rgba(255,255,255,.18), inset 0 -4px 12px rgba(0,0,0,.82), 0 4px 0 #090b0d, 0 22px 42px rgba(0,0,0,.48);
+}
+.luv-reader::before { inset: 9px; border: 1px solid rgba(233,220,193,.22); border-radius: 20px; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.luv-device-top,.luv-device-foot { position:relative; z-index:1; padding:4px 8px; text-shadow:0 1px 2px #000; }
+.luv-device-body { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); align-items:stretch; gap:clamp(12px,2vw,22px); }
+.luv-hardware,.luv-console {
+  position:relative; padding:clamp(12px,2vw,20px); border-radius:18px;
+  border:1px solid #07090b;
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),
+    linear-gradient(145deg,#383d42,#1a1d20 62%,#292d31);
+  box-shadow: inset 0 2px 2px rgba(255,255,255,.16), inset 0 -5px 12px rgba(0,0,0,.65), 0 3px 0 #080a0c, 0 8px 14px rgba(0,0,0,.3);
+}
+.luv-hardware::after,.luv-console::after { content:"";position:absolute;inset:6px;pointer-events:none;border:1px solid rgba(233,220,193,.12);border-radius:12px; }
+.luv-owner-module,.luv-slot-module,.luv-dial-module { position:relative; padding:11px; margin-bottom:12px; border-radius:12px; border:1px solid #080a0c; background:linear-gradient(145deg,#15181a,#303539); box-shadow:inset 0 3px 7px rgba(0,0,0,.85),inset 0 -1px 0 rgba(255,255,255,.08),0 1px 0 rgba(255,255,255,.12); }
+.luv-module-title,.luv-console-head,.luv-archive-head,.luv-manual label,.luv-virtual-head { position:relative; z-index:1; font-size:9px; text-shadow:0 1px 2px #000; }
+.luv-screen { border:7px solid #080b0d; border-radius:7px; box-shadow:inset 0 0 0 1px #687176,inset 0 0 24px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.2),0 5px 9px #08090a; }
+.luv-screen::after { opacity:.2; background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(255,255,255,.4) 3px); }
+#luv-owner-image { width:100%;height:100%;object-fit:cover; }
+#luv-owner-empty { display:grid;place-content:center;height:100%;text-align:center;color:#d7bd87;font:700 11px/1.8 ui-monospace,monospace;letter-spacing:.2em;text-shadow:0 0 8px rgba(215,189,135,.5); }
+.luv-photo-controls { display:flex;gap:7px;margin-top:9px; }
+.luv-photo-controls > * { flex:1;justify-content:center; }
+.luv-card-slot { min-height:190px; padding:7px; border:1px solid #080a0b; border-radius:10px; background:linear-gradient(180deg,#07090a,#202528); box-shadow:inset 0 7px 14px #000,inset 0 0 0 1px rgba(255,255,255,.1),0 1px 0 rgba(255,255,255,.16); }
+.luv-slot-inner { min-height:174px; }
+.luv-sensor-mesh { inset:14px 18px 25px; }
+.luv-contact-pins { z-index:1; }
+.luv-seated-card { position:absolute;z-index:4;left:50%;top:7px;bottom:7px;width:min(72%,190px);transform:translateX(-50%);padding:8px;display:flex;flex-direction:column;align-items:center;gap:5px;border:1px solid #d7bd87;border-radius:3px;background:linear-gradient(145deg,#5a0b08,#350000 75%);box-shadow:0 0 0 2px #111,inset 0 0 0 2px rgba(215,189,135,.24),0 0 18px rgba(215,189,135,.25);color:#e9dcc1;animation:luv-seat-card .48s cubic-bezier(.2,.8,.2,1) both; }
+.luv-seated-card-top { width:100%;display:flex;justify-content:space-between;align-items:center;color:#d7bd87;font:700 8px ui-monospace,monospace; }
+.luv-seated-card-top span { display:grid;place-items:center;width:18px;height:18px;border:1px solid #d7bd87;border-radius:50%; }
+#luv-slot-art { width:100%;height:55%;min-height:0;object-fit:cover;border:1px solid #d7bd87;background:#210000; }
+#luv-slot-title { max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4a0000;background:#e9dcc1;padding:4px 6px;width:100%;text-align:center;font:700 10px Georgia,serif; }
+.luv-seated-card small { color:#d7bd87;font:6px ui-monospace,monospace;letter-spacing:.08em; }
+.luv-slot-inner > span { z-index:1; }
+.luv-dial-module { display:grid;justify-items:center;gap:7px;color:#d7bd87;font:8px ui-monospace,monospace;letter-spacing:.1em; }
+.luv-rotary { position:relative;width:76px;height:76px;border:4px solid #111518;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 35% 28%,#aeb5b6 0,#666e72 23%,#30373b 48%,#15191c 72%);box-shadow:inset 0 2px 4px rgba(255,255,255,.5),inset 0 -5px 9px rgba(0,0,0,.8),0 3px 0 #080a0b,0 6px 8px rgba(0,0,0,.45);transform:rotate(var(--dial-turn,0deg));transition:transform .25s ease; }
+.luv-rotary::before { content:"";position:absolute;left:50%;top:5px;width:4px;height:16px;transform:translateX(-50%);border-radius:2px;background:#e9dcc1;box-shadow:0 0 4px rgba(233,220,193,.6); }
+.luv-rotary i { position:absolute;inset:19px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:radial-gradient(circle at 35% 25%,#747d80,#252a2d 70%); }
+.luv-reader-actions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0; }
+.luv-hw-btn { min-height:42px;position:relative;border:1px solid #090c0e!important;border-radius:7px!important;background:linear-gradient(180deg,#555d62,#252a2e 54%,#171b1e)!important;color:#e9dcc1!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 3px rgba(0,0,0,.45),0 3px 0 #080a0c,0 5px 9px rgba(0,0,0,.35)!important;font:700 10px ui-monospace,monospace;letter-spacing:.08em; }
+.luv-hw-btn:hover { filter:brightness(1.13); }
+.luv-hw-btn:active { transform:translateY(3px);box-shadow:inset 0 2px 5px rgba(0,0,0,.5),0 0 0 #080a0c!important; }
+.luv-hw-btn.luv-primary { background:linear-gradient(180deg,#7b201b,#4a0000 65%,#260000)!important;color:#e9dcc1!important; }
+.luv-reader[data-state="loaded"] .luv-hw-btn,.luv-reader[data-state="scanning"] .luv-hw-btn,.luv-reader[data-state="inserting"] .luv-hw-btn { background:linear-gradient(180deg,#f4eddf,#c3c6c1)!important;color:#4a0000!important;box-shadow:inset 0 1px 0 #fff,0 3px 0 #747977,0 5px 8px rgba(0,0,0,.2)!important; }
+.luv-virtual-head { display:flex;justify-content:space-between;gap:8px;align-items:center;margin:18px 0 8px;color:#d7bd87;font:700 9px ui-monospace,monospace;letter-spacing:.1em; }
+.luv-virtual-head small { font-size:7px;opacity:.75; }
+.luv-virtual-tray { display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px; }
+.luv-virtual-tray .luv-tray-item { min-width:0; }
+.luv-virtual-art { display:grid;place-items:center;flex:none;width:38px;height:48px;border:1px solid #d7bd87;background:#4a0000;color:#e9dcc1;font-size:22px; }
+.luv-tray-item { box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 0 #0a0c0e,0 4px 7px rgba(0,0,0,.25); }
+.luv-tray-item:active { transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(0,0,0,.4),0 0 0 #080a0c; }
+.luv-reader[data-state="idle"] { animation:none; }
+.luv-reader[data-state="idle"] .luv-card-slot::after,.luv-reader[data-state="idle"] .luv-screen::before { content:none;animation:none; }
+.luv-reader[data-state="idle"] .luv-screen { animation:none; }
+.luv-reader[data-state="idle"] .luv-device-top,.luv-reader[data-state="idle"] .luv-device-foot { animation:none; }
+.luv-reader[data-state="idle"] .luv-green,.luv-reader[data-state="idle"] .luv-red { animation:none; }
+@keyframes luv-seat-card { from { opacity:.25;transform:translate(-50%,-24px) scale(.96); } to { opacity:1;transform:translate(-50%,0) scale(1); } }
+@media(max-width:680px) {
+  .luv-device-body { grid-template-columns:minmax(0,1fr); }
+  .luv-hardware { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+  .luv-owner-module,.luv-slot-module,.luv-dial-module { margin:0; }
+  .luv-owner-module { grid-column:1; }
+  .luv-slot-module { grid-column:2; }
+  .luv-dial-module { grid-column:1 / -1; }
+  .luv-screen { aspect-ratio:1.15; }
+  .luv-card-slot { min-height:150px; }
+  .luv-slot-inner { min-height:134px; }
+  .luv-virtual-tray { grid-template-columns:1fr; }
+}
+@media(max-width:390px) {
+  .luv-reader-actions { grid-template-columns:1fr 1fr; }
+  .luv-virtual-head { align-items:flex-start;flex-direction:column; }
+}
