@@ -1,0 +1,171 @@
+(function () {
+  "use strict";
+  var KEYS = { owner: "lyuvian-owner-photo", binder: "lyuvian-binder-v1", cache: "lyuvian-wiki-cache-v1" };
+  var state = { mode: "idle", active: null, stream: null, busy: false };
+  var $ = function (s, root) { return (root || document).querySelector(s); };
+  var make = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  function read(key, fallback) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (_) { return fallback; } }
+  function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; } }
+  function binder() { return read(KEYS.binder, []); }
+  function cache() { return read(KEYS.cache, {}); }
+  function persistPhoto(data) { try { localStorage.setItem(KEYS.owner, data); return true; } catch (_) { return false; } }
+  function stopCamera() { if (state.stream) state.stream.getTracks().forEach(function (t) { t.stop(); }); state.stream = null; var v = $("#luv-camera"); if (v) v.srcObject = null; }
+  function status(message, bad) { var n = $("#luv-status"); if (n) { n.textContent = message; n.className = "luv-status" + (bad ? " is-error" : ""); } }
+  function renderOwner() {
+    var img = $("#luv-owner-image"), empty = $("#luv-owner-empty"), src = localStorage.getItem(KEYS.owner);
+    if (img) { img.src = src || ""; img.hidden = !src; }
+    if (empty) empty.hidden = !!src;
+    if (state.mode === "idle") { var screen = $("#luv-screen-label"); if (screen) screen.textContent = src ? "OWNER / FIELD OPERATOR" : "LYUVIAN / STANDBY"; }
+  }
+  function setMode(mode, bird) {
+    state.mode = mode; state.active = bird || null;
+    var shell = $("#luv-reader"); if (shell) shell.dataset.state = mode;
+    var screen = $("#luv-screen-content"), owner = $("#luv-owner-view"), preview = $("#luv-bird-preview");
+    if (!screen) return;
+    if (mode === "idle") {
+      owner.hidden = false; preview.hidden = true;
+      $("#luv-screen-label").textContent = localStorage.getItem(KEYS.owner) ? "OWNER / FIELD OPERATOR" : "LYUVIAN / STANDBY";
+    } else if (mode === "scanning" || mode === "inserting") {
+      owner.hidden = true; preview.hidden = true; screen.classList.add("is-scanning");
+      $("#luv-screen-label").textContent = mode === "inserting" ? "CARD DETECTED" : "OPTICAL READ / PROCESSING";
+    } else if (mode === "loaded" && bird) {
+      screen.classList.remove("is-scanning"); owner.hidden = true; preview.hidden = false;
+      $("#luv-screen-label").textContent = "SPECIMEN / " + bird.title.toUpperCase();
+      $("#luv-bird-image").src = (bird.thumbnail && bird.thumbnail.source) || "";
+      $("#luv-bird-image").hidden = !(bird.thumbnail && bird.thumbnail.source);
+      $("#luv-bird-pixel-name").textContent = bird.title;
+      $("#luv-bird-pixel-desc").textContent = bird.description || "AVIAN DATA";
+    }
+    if (mode !== "scanning" && mode !== "inserting") screen.classList.remove("is-scanning");
+    $("#luv-eject").disabled = mode === "idle";
+    $("#luv-insert").disabled = mode !== "idle";
+  }
+  function showBird(bird, animate) {
+    stopCamera();
+    if (animate) {
+      setMode("inserting");
+      setTimeout(function () { setMode("scanning"); }, 320);
+      setTimeout(function () { setMode("loaded", bird); renderBirdDetails(bird); }, 880);
+    } else { setMode("loaded", bird); renderBirdDetails(bird); }
+  }
+  function renderBirdDetails(bird) {
+    var box = $("#luv-wiki-details"); box.replaceChildren();
+    var title = make("h3", "", bird.title); box.append(title);
+    if (bird.description) box.append(make("p", "luv-description", bird.description));
+    box.append(make("p", "", bird.extract || "No summary is available."));
+    if (bird.thumbnail && bird.thumbnail.source) { var im = make("img", "luv-wiki-thumb"); im.src = bird.thumbnail.source; im.alt = bird.title; box.append(im); }
+    var a = make("a", "luv-article-link", "OPEN WIKIPEDIA ARTICLE ↗"); a.href = bird.content_urls && bird.content_urls.desktop ? bird.content_urls.desktop.page : "https://en.wikipedia.org/wiki/" + encodeURIComponent(bird.title.replace(/ /g, "_")); a.target = "_blank"; a.rel = "noopener"; box.append(a);
+    $("#luv-wiki-details").hidden = false;
+    var history = binder(); var slug = bird.title.toLowerCase();
+    var item = history.find(function (x) { return x.title.toLowerCase() === slug; });
+    if (!item) { history.unshift({ title: bird.title, description: bird.description || "", extract: bird.extract || "", thumbnail: bird.thumbnail || null, content_urls: bird.content_urls || null, scannedAt: new Date().toISOString() }); }
+    else { item.scannedAt = new Date().toISOString(); item.description = bird.description || item.description; item.extract = bird.extract || item.extract; item.thumbnail = bird.thumbnail || item.thumbnail; }
+    write(KEYS.binder, history.slice(0, 250)); renderTray();
+  }
+  function normalizeTitle(raw) {
+    var s = (raw || "").trim();
+    if (!s) return "";
+    try { var u = new URL(s); var m = u.pathname.match(/\/wiki\/([^/?#]+)/); if (m) s = decodeURIComponent(m[1].replace(/_/g, " ")); } catch (_) {}
+    s = s.replace(/^https?:\/\/en\.wikipedia\.org\/wiki\//i, "").replace(/_/g, " ").replace(/^\s+|\s+$/g, "");
+    return s;
+  }
+  async function lookup(raw, animate) {
+    var title = normalizeTitle(raw); if (!title) { status("ENTER A BIRD NAME OR WIKIPEDIA TITLE.", true); return; }
+    if (state.busy) return; state.busy = true; status("CONNECTING TO WIKIPEDIA…");
+    setMode("scanning");
+    try {
+      var c = cache(), key = title.toLowerCase(), bird = c[key];
+      if (!bird) {
+        var url = "https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title.replace(/ /g, "_"));
+        var res = await fetch(url, { headers: { "Accept": "application/json" } });
+        if (!res.ok) throw new Error(res.status === 404 ? "No matching Wikipedia page. Check the spelling." : "Wikipedia could not be reached (" + res.status + ").");
+        bird = await res.json();
+        if (bird.type === "disambiguation") throw new Error("That title has multiple meanings. Try the full bird name.");
+        c[key] = bird; write(KEYS.cache, c);
+      }
+      status("SPECIMEN DATA ACQUIRED / " + bird.title.toUpperCase());
+      showBird(bird, animate !== false);
+    } catch (e) { setMode("idle"); status(e.message || "Lookup failed. Try again when online.", true); }
+    finally { state.busy = false; }
+  }
+  function renderTray() {
+    var tray = $("#luv-tray"); if (!tray) return; tray.replaceChildren();
+    var list = binder();
+    $("#luv-tray-count").textContent = String(list.length).padStart(3, "0") + " ARCHIVED";
+    if (!list.length) { tray.append(make("p", "luv-empty", "NO SPECIMENS ARCHIVED. SCAN A CARD OR SEARCH A SPECIES.")); return; }
+    list.forEach(function (b) {
+      var btn = make("button", "luv-tray-item"); btn.type = "button";
+      if (b.thumbnail && b.thumbnail.source) { var im = make("img"); im.src = b.thumbnail.source; im.alt = ""; btn.append(im); }
+      var copy = make("span", "luv-tray-copy"); copy.append(make("strong", "", b.title), make("small", "", b.description || "AVIAN SPECIMEN"));
+      btn.append(copy); btn.addEventListener("click", function () { lookup(b.title, true); }); tray.append(btn);
+    });
+  }
+  function addPhoto(input) {
+    var file = input.files && input.files[0]; if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { status("USE A PNG, JPG OR WEBP IMAGE.", true); return; }
+    var reader = new FileReader(); reader.onload = function () {
+      var img = new Image(); img.onload = function () {
+        var canvas = document.createElement("canvas"), max = 700, scale = Math.min(1, max / Math.max(img.width, img.height));
+        canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        var data = canvas.toDataURL("image/jpeg", .82);
+        if (!persistPhoto(data)) status("PHOTO TOO LARGE FOR THIS DEVICE'S STORAGE.", true);
+        else { renderOwner(); status("OWNER PHOTO STORED ON THIS DEVICE."); }
+      }; img.src = reader.result;
+    }; reader.readAsDataURL(file);
+  }
+  async function scanImage(file) {
+    if (!file) return;
+    if (!("BarcodeDetector" in window)) { status("QR IMAGE SCANNING IS NOT SUPPORTED IN THIS BROWSER. USE MANUAL SEARCH.", true); return; }
+    try {
+      var detector = new BarcodeDetector({ formats: ["qr_code"] }), bitmap = await createImageBitmap(file), codes = await detector.detect(bitmap); bitmap.close();
+      if (!codes.length) throw new Error("NO QR CODE FOUND IN THAT IMAGE.");
+      await lookup(codes[0].rawValue, true);
+    } catch (e) { status(e.message || "COULD NOT READ THAT QR IMAGE.", true); }
+  }
+  async function startCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !("BarcodeDetector" in window)) { status("LIVE QR SCANNING IS NOT AVAILABLE HERE. USE UPLOAD OR MANUAL SEARCH.", true); return; }
+    try {
+      var detector = new BarcodeDetector({ formats: ["qr_code"] });
+      state.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      var video = $("#luv-camera"); video.srcObject = state.stream; await video.play(); $("#luv-camera-wrap").hidden = false; status("CAMERA ACTIVE / HOLD QR IN FRAME.");
+      var tick = async function () {
+        if (!state.stream || state.mode === "loaded") return;
+        try { var codes = await detector.detect(video); if (codes.length) { stopCamera(); $("#luv-camera-wrap").hidden = true; lookup(codes[0].rawValue, true); return; } } catch (_) {}
+        if (state.stream) requestAnimationFrame(tick);
+      }; requestAnimationFrame(tick);
+    } catch (e) { stopCamera(); status("CAMERA PERMISSION WAS NOT GRANTED OR CAMERA IS UNAVAILABLE.", true); }
+  }
+  function render() {
+    var app = $("#app"); if (!app || $("#luv-reader")) return;
+    var root = make("section", "luv-reader"); root.id = "luv-reader"; root.dataset.state = "idle";
+    root.innerHTML = '<div class="luv-device-top"><span>LYUVIAN / OPTICAL FIELD READER</span><span class="luv-model">LUV—01 / REV 02</span></div>' +
+      '<div class="luv-device-body"><aside class="luv-hardware"><div class="luv-owner-module"><div class="luv-module-title">MINI-LED / OWNER DISPLAY</div><div class="luv-screen" id="luv-screen-content"><div id="luv-owner-view"><img id="luv-owner-image" alt="Owner photo" hidden><div id="luv-owner-empty">LYUVIAN<br>FIELD<br>ARCHIVE</div></div><div id="luv-bird-preview" hidden><img id="luv-bird-image" alt="" hidden><strong id="luv-bird-pixel-name"></strong><small id="luv-bird-pixel-desc"></small></div><span class="luv-scanlines"></span></div><div class="luv-screen-label" id="luv-screen-label">LYUVIAN / STANDBY</div><div class="luv-photo-controls"><label class="luv-hw-btn">UPLOAD OWNER PHOTO<input id="luv-owner-file" type="file" accept="image/png,image/jpeg,image/webp" hidden></label><button class="luv-hw-btn" id="luv-photo-reset" type="button">RESET</button></div></div>' +
+      '<div class="luv-slot-module"><div class="luv-module-title">CARD INTERFACE / SLOT 01</div><div class="luv-card-slot"><div class="luv-slot-inner"><div class="luv-sensor-mesh"></div><div class="luv-contact-pins"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>OPTICAL / NFC SENSOR ARRAY</span></div></div><div class="luv-led-row"><i class="luv-led luv-green"></i><i class="luv-led luv-red"></i><span>LINK / READ / ERROR</span></div></div>' +
+      '<div class="luv-dial-module"><span>MODE SELECT</span><div class="luv-rotary"><i></i></div><span>STANDBY • READ • ARCHIVE</span></div><div class="luv-wires"><i></i><i></i><i></i></div></aside>' +
+      '<main class="luv-console"><div class="luv-console-head"><span>SPECIMEN READER</span><span class="luv-status" id="luv-status">SYSTEM READY / AWAITING CARD</span></div><div class="luv-reader-actions"><button class="luv-hw-btn luv-primary" id="luv-insert" type="button">INSERT / SCAN</button><button class="luv-hw-btn" id="luv-eject" type="button" disabled>EJECT / RESET</button><button class="luv-hw-btn" id="luv-camera-start" type="button">CAMERA QR</button><label class="luv-hw-btn">SCAN QR IMAGE<input id="luv-qr-file" type="file" accept="image/*" hidden></label></div>' +
+      '<div class="luv-manual"><label for="luv-search">MANUAL SPECIMEN LOOKUP</label><div><input id="luv-search" type="search" placeholder="Golden eagle / Wikipedia title"><button class="luv-hw-btn" id="luv-search-go" type="button">READ</button></div></div><div id="luv-camera-wrap" class="luv-camera-wrap" hidden><video id="luv-camera" playsinline muted></video><button class="luv-hw-btn" id="luv-camera-stop" type="button">STOP CAMERA</button></div>' +
+      '<section class="luv-details" id="luv-wiki-details" hidden></section><div class="luv-archive-head"><span>SCANNED DEX / BINDER</span><span id="luv-tray-count">000 ARCHIVED</span></div><div class="luv-tray" id="luv-tray"></div>' +
+      '<details class="luv-qr-tool"><summary>QR PRINT UTILITY</summary><div class="luv-qr-form"><label for="luv-qr-title">WIKIPEDIA TITLE</label><input id="luv-qr-title" placeholder="e.g. Golden eagle"><button class="luv-hw-btn" id="luv-qr-generate" type="button">GENERATE QR</button><div id="luv-qr-output"></div></div></details></main></div><div class="luv-device-foot"><span>LYUVIAN ENGINEERED</span><span>DISCOVER / DOCUMENT / COLLECT</span><span>POWER ● 98%</span></div>';
+    var toolbar = $(".toolbar", app); app.insertBefore(root, toolbar || app.firstChild);
+    $("#luv-owner-file").addEventListener("change", function (e) { addPhoto(e.target); });
+    $("#luv-photo-reset").addEventListener("click", function () { localStorage.removeItem(KEYS.owner); renderOwner(); status("OWNER DISPLAY RESET."); });
+    $("#luv-insert").addEventListener("click", function () { var q = $("#luv-search").value.trim(); if (q) lookup(q, true); else { $("#luv-search").focus(); status("SCAN A QR CODE OR ENTER A BIRD NAME FIRST."); } });
+    $("#luv-eject").addEventListener("click", function () { stopCamera(); setMode("idle"); $("#luv-wiki-details").hidden = true; status("CARD EJECTED / READER STANDBY."); });
+    $("#luv-search-go").addEventListener("click", function () { lookup($("#luv-search").value, true); });
+    $("#luv-search").addEventListener("keydown", function (e) { if (e.key === "Enter") lookup(e.target.value, true); });
+    $("#luv-camera-start").addEventListener("click", startCamera);
+    $("#luv-camera-stop").addEventListener("click", function () { stopCamera(); $("#luv-camera-wrap").hidden = true; status("CAMERA STOPPED."); });
+    $("#luv-qr-file").addEventListener("change", function (e) { scanImage(e.target.files[0]); e.target.value = ""; });
+    $("#luv-qr-generate").addEventListener("click", function () {
+      var title = normalizeTitle($("#luv-qr-title").value); if (!title) { status("ENTER A WIKIPEDIA TITLE FOR THE QR CODE.", true); return; }
+      var payload = "https://en.wikipedia.org/wiki/" + encodeURIComponent(title.replace(/ /g, "_"));
+      var img = make("img", "luv-qr-image"); img.alt = "QR code for " + title; img.src = "https://api.qrserver.com/v1/create-qr-code/?size=280x280&format=png&data=" + encodeURIComponent(payload);
+      var out = $("#luv-qr-output"); out.replaceChildren(img);
+      var a = make("a", "luv-article-link", "DOWNLOAD QR PNG"); a.href = img.src; a.download = "lyuvian-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-qr.png"; a.target = "_blank"; a.rel = "noopener"; out.append(a);
+    });
+    renderOwner(); renderTray(); setMode("idle");
+    window.addEventListener("pagehide", stopCamera);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render); else render();
+})();
