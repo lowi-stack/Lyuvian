@@ -54,6 +54,29 @@
   }
   function renderBirdDetails(bird) {
     var box = $("#luv-wiki-details"); box.replaceChildren();
+    var card = make("article", "luv-wiki-specimen-card");
+    var frame = make("div", "luv-wiki-card-frame");
+    var head = make("div", "luv-wiki-card-head");
+    head.append(make("span", "luv-wiki-card-index", "LYV / 01"), make("strong", "luv-wiki-card-name", bird.title), make("span", "luv-wiki-card-emblem", "✦"));
+    var meta = make("div", "luv-wiki-card-meta", "WIKIPEDIA SPECIMEN  /  AVIAN ARCHIVE");
+    var art = make("div", "luv-wiki-card-art");
+    if (bird.thumbnail && bird.thumbnail.source) {
+      var cardImage = make("img", "luv-wiki-card-image");
+      cardImage.src = bird.thumbnail.source; cardImage.alt = "Wikipedia photograph of " + bird.title;
+      cardImage.loading = "eager"; art.append(cardImage);
+    } else {
+      art.append(make("div", "luv-wiki-card-art-fallback", "AVIAN SPECIMEN"));
+    }
+    var notes = make("div", "luv-wiki-card-notes");
+    notes.append(make("small", "", "FIELD RECORD / REFERENCE SUMMARY"));
+    notes.append(make("p", "", bird.description || bird.extract || "Wikipedia reference entry."));
+    var stats = make("div", "luv-wiki-card-stats");
+    stats.append(make("span", "", "LENGTH  —"), make("span", "", "WINGSPAN  —"));
+    var phases = make("div", "luv-wiki-card-phases");
+    ["D","I","O","S","M"].forEach(function (v, i) { phases.append(make("span", i === 1 ? "is-complete" : "", v)); });
+    frame.append(head, meta, art, notes, stats, phases);
+    card.append(frame);
+    box.append(card);
     var title = make("h3", "", bird.title); box.append(title);
     if (bird.description) box.append(make("p", "luv-description", bird.description));
     box.append(make("p", "", bird.extract || "No summary is available."));
