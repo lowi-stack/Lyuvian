@@ -217,3 +217,34 @@
   .luv-card-slot { min-height: 104px; }
   .luv-slot-inner { min-height: 102px; }
 }
+
+/* Controlled reverse animation on eject. */
+.luv-reader[data-state="ejecting"] .luv-screen {
+  animation: luv-screen-shutdown 360ms ease-out forwards;
+}
+.luv-reader[data-state="ejecting"] .luv-card-slot::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  bottom: 8px;
+  left: 16%;
+  width: 68%;
+  border: 1px solid rgba(215,189,135,.85);
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(74,0,0,.94), rgba(111,20,18,.96));
+  box-shadow: 0 0 18px rgba(215,189,135,.24), inset 0 0 0 3px rgba(215,189,135,.16);
+  transform: skewY(-3deg);
+  animation: luv-card-eject 360ms cubic-bezier(.6,0,.8,.25) forwards;
+}
+.luv-reader[data-state="ejecting"] .luv-green,
+.luv-reader[data-state="ejecting"] .luv-red { opacity: .2; box-shadow: none; }
+@keyframes luv-card-eject {
+  0% { left: 16%; opacity: 1; }
+  100% { left: 112%; opacity: 0; }
+}
+@keyframes luv-screen-shutdown {
+  0% { filter: brightness(1.3); opacity: 1; }
+  55% { filter: brightness(.18); opacity: .65; }
+  100% { filter: brightness(0); opacity: .15; }
+}
