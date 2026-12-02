@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#E7ECF2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1520" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Birdex">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Birdex</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: a binder page. Header with deck progress, a toolbar, then a grid of trading cards. Opening a card shows it large beside a field-notes sheet. */
+:root {
+  --bg: #E7ECF2;
+  --surface: #F7F9FB;
+  --surface-2: #DCE3EB;
+  --ink: #14202E;
+  --ink-2: #47576A;
+  --line: #C3CCD8;
+  --accent: #BF3F0B;
+  --accent-ink: #FFFFFF;
+  --focus: #0B6A86;
+  --good: #2A7A4B;
+  --bad: #B42318;
+  --scrim: rgba(14, 21, 32, 0.62);
+  --card-shadow: 0 1px 2px rgba(20, 32, 46, .25), 0 8px 20px rgba(20, 32, 46, .22);
+  --font-display: "Cinzel", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1520;
+    --surface: #16202D;
+    --surface-2: #1F2C3C;
+    --ink: #E7EDF4;
+    --ink-2: #9DAEC1;
+    --line: #2C3B4E;
+    --accent: #FF8A4C;
+    --accent-ink: #1B0D04;
+    --focus: #6CCBE6;
+    --good: #5CC98A;
+    --bad: #FF8479;
+    --scrim: rgba(3, 7, 12, 0.72);
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 10px 24px rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1520;
+  --surface: #16202D;
+  --surface-2: #1F2C3C;
+  --ink: #E7EDF4;
+  --ink-2: #9DAEC1;
+  --line: #2C3B4E;
+  --accent: #FF8A4C;
+  --accent-ink: #1B0D04;
+  --focus: #6CCBE6;
+  --good: #5CC98A;
+  --bad: #FF8479;
+  --scrim: rgba(3, 7, 12, 0.72);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 10px 24px rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
+
+:root { color-scheme: light; }
+html { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-size: 14px; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 var(--font-body);
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* header */
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 28px; }
+.title { min-width: 0; }
+.title h1 { margin: 0; font: 700 clamp(32px, 6vw, 48px)/1 var(--font-display); letter-spacing: .02em; }
+.sub { margin: 6px 0 0; color: var(--ink-2); }
+.summary { flex: 1 1 220px; max-width: 360px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.count { margin: 0; font: 500 13px/1.3 var(--font-mono); color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.count b { color: var(--ink); font-weight: 500; }
+.sync { margin: 0; font-size: 12px; line-height: 1.35; color: var(--ink-2); min-height: 16px; }
+.sync.warn { color: var(--accent); font-weight: 500; }
+.bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width .3s; }
+
+.btn {
+  min-height: 40px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface); cursor: pointer; font-weight: 500;
+}
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.danger { color: var(--bad); border-color: var(--bad); }
+.btn.small { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+.btn[disabled] { opacity: .5; cursor: default; }
+.btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+.status { margin: 0; min-height: 20px; font-size: 13px; color: var(--ink-2); }
+.status.err { color: var(--bad); }
+
+/* toolbar */
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.toolbar .search { flex: 1 1 200px; min-width: 0; }
+.input, .select, .textarea {
+  width: 100%; min-height: 40px; padding: 8px 12px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--surface);
+}
+.textarea { min-height: 96px; resize: vertical; line-height: 1.45; }
+.select { width: auto; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.notice {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 16px; border-radius: 10px; background: var(--surface); border: 1px dashed var(--line);
+}
+.notice p { margin: 0; max-width: 62ch; }
+
+/* grid */
+.grid {
+  display: grid; gap: 26px 20px; justify-items: center;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+.empty { grid-column: 1 / -1; text-align: center; color: var(--ink-2); padding: 40px 0; }
+.skel {
+  width: 100%; max-width: 320px; aspect-ratio: 59 / 86; border-radius: 14px;
+  background: var(--surface-2); opacity: .6;
+}
+
+/* the card */
+.card-wrap { container-type: inline-size; width: 100%; max-width: 320px; cursor: pointer; perspective: 800px; }
+.card-wrap:focus-visible { outline: none; }
+.card-wrap:focus-visible .card { outline: 3px solid var(--focus); outline-offset: 4px; }
+.card {
+  width: 100%; aspect-ratio: 59 / 86; border-radius: 4.2cqw; padding: 3.2cqw;
+  background: linear-gradient(150deg, var(--f), var(--f2));
+  box-shadow: var(--card-shadow);
+  display: flex; color: #16202C; font-family: var(--font-body);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .15s ease-out;
+}
+.card-inner {
+  flex: 1; min-width: 0; min-height: 0; background: var(--t); border-radius: 2.2cqw; padding: 2.4cqw;
+  display: flex; flex-direction: column; gap: 1.4cqw; overflow: hidden;
+}
+.c-name {
+  display: flex; align-items: center; justify-content: space-between; gap: 2cqw;
+  padding: .8cqw 2cqw; border-radius: 1.6cqw; background: rgba(255, 255, 255, .6); border: .4cqw solid var(--f);
+}
+.c-name h3 {
+  margin: 0; min-width: 0; font: 700 7cqw/1.15 var(--font-display); color: #101820; letter-spacing: .01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.c-name.n2 h3 { font-size: 5.8cqw; }
+.c-name.n3 h3 { font-size: 4.8cqw; }
+.orb {
+  flex: none; width: 8cqw; height: 8cqw; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, var(--f), var(--f2)); border: .5cqw solid #fff; box-shadow: 0 0 0 .35cqw var(--f2);
+}
+.orb svg { width: 62%; height: 62%; }
+.c-stars { height: 4.6cqw; display: flex; justify-content: flex-end; }
+.c-stars svg { height: 100%; width: auto; }
+.c-art {
+  position: relative; width: 80%; aspect-ratio: 1; align-self: center; overflow: hidden;
+  border: .9cqw solid var(--f2); box-shadow: 0 0 0 .4cqw rgba(255, 255, 255, .7);
+  background:
+    radial-gradient(circle at 78% 20%, rgba(255, 255, 255, .7) 0 8%, transparent 9%),
+    linear-gradient(var(--s1), var(--s2));
+}
+.c-art > svg, .c-art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.card[data-seen="0"] .c-art > svg, .card[data-seen="0"] .c-art > img { filter: grayscale(1) brightness(.8) contrast(.95); }
+.ribbon {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: .9cqw 0; text-align: center;
+  font: 500 3.1cqw/1.2 var(--font-mono); letter-spacing: .14em; text-transform: uppercase;
+  background: rgba(10, 16, 24, .75); color: #fff;
+}
+.card[data-seen="1"] .c-art::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .2s; mix-blend-mode: soft-light;
+  background:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, .8), rgba(255, 255, 255, 0) 45%),
+    linear-gradient(115deg, rgba(255, 90, 170, .45), rgba(80, 230, 255, .45) 40%, rgba(255, 235, 90, .45) 70%, rgba(160, 120, 255, .45));
+}
+.card-wrap:hover .card[data-seen="1"] .c-art::after { opacity: 1; }
+.c-meta { display: flex; justify-content: space-between; gap: 2cqw; font: 600 3.5cqw/1.25 var(--font-body); color: #1D2A38; }
+.c-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-no { flex: none; font: 500 3.3cqw/1.25 var(--font-mono); }
+.c-text {
+  flex: 1; min-height: 0; position: relative; overflow: hidden; background: var(--tx);
+  border: .4cqw solid var(--f2); border-radius: 1cqw; padding: 1.6cqw 2.2cqw; font-size: 3.6cqw; line-height: 1.3; color: #16202C;
+}
+.c-text p { margin: 0 0 .8cqw; overflow-wrap: anywhere; }
+.c-text .call { font-style: italic; }
+.c-text::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5cqw; background: linear-gradient(transparent, var(--tx)); }
+.c-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 2cqw; font-size: 3.3cqw; line-height: 1.2; color: #1D2A38; }
+.c-foot i { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-foot b { flex: none; font: 500 3.3cqw/1.2 var(--font-mono); letter-spacing: .02em; }
+
+/* overlay */
+.overlay {
+  position: fixed; inset: 0; z-index: 20; background: var(--scrim); overflow: auto; display: grid; place-items: center;
+  padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+}
+.panel {
+  width: min(940px, 100%); max-height: 100%; overflow: auto; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 14px; padding: 20px;
+}
+.panel:focus { outline: none; }
+.detail { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 24px; }
+.detail-card { display: flex; flex-direction: column; align-items: center; gap: 12px; align-self: start; }
+.detail-info { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.d-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.d-head h2 { margin: 0; font: 700 clamp(22px, 4vw, 30px)/1.15 var(--font-display); overflow-wrap: anywhere; }
+.d-head p { margin: 4px 0 0; font-style: italic; color: var(--ink-2); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 0; }
+.facts div { padding: 8px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); min-width: 0; }
+.facts dt { font: 500 11px/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.facts dd { margin: 2px 0 0; font-weight: 500; overflow-wrap: anywhere; }
+.sec h3 { margin: 0 0 8px; font: 600 12px/1.2 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.sec p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sightings { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.sightings li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 8px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
+.sightings time { font: 500 13px var(--font-mono); }
+.sightings span { min-width: 0; overflow-wrap: anywhere; }
+.sightings small { grid-column: 2; color: var(--ink-2); overflow-wrap: anywhere; }
+.add-sighting { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px; }
+.add-sighting .wide { grid-column: 1 / -1; }
+.saved { font-size: 12px; color: var(--good); min-height: 16px; margin-top: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--line); }
+.confirm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* form */
+.form { display: flex; flex-direction: column; gap: 14px; }
+.form h2 { margin: 0; font: 700 24px/1.2 var(--font-display); }
+.form .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field > label, .field > .lab { font-weight: 500; font-size: 13px; }
+.hint { margin: 0; font-size: 12px; color: var(--ink-2); }
+.field input[type="color"] { width: 100%; height: 40px; padding: 2px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); }
+.checks { display: flex; flex-wrap: wrap; gap: 18px; }
+.checks label { display: inline-flex; gap: 8px; align-items: center; min-height: 32px; }
+.checks input { width: 18px; height: 18px; accent-color: var(--accent); }
+.photo-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.thumb { width: 72px; height: 72px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); overflow: hidden; display: grid; place-items: center; font-size: 11px; color: var(--ink-2); text-align: center; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding-top: 6px; }
+
+@media (max-width: 720px) {
+  .detail { grid-template-columns: minmax(0, 1fr); }
+  .detail-card { align-self: center; }
+  .add-sighting { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .bar span, .card[data-seen="1"] .c-art::after { transition: none; }
+}
+</style>
+</head>
+<body>
+<div id="app" class="app"></div>
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- reference data ---------- */
+  var HAB = {
+    forest:    { label: "Forest",    f: "#2F6B3C", f2: "#1F4A2A", t: "#DCEBD2", tx: "#F3F8EE", s1: "#BFE3B0", s2: "#5E9E63", icon: '<path d="M12 2 6 11h4l-5 7h14l-5-7h4z" fill="#fff"/><rect x="11" y="18" width="2" height="4" fill="#fff"/>' },
+    wetland:   { label: "Wetland",   f: "#2C5F9E", f2: "#1D4373", t: "#D6E5F5", tx: "#F0F6FC", s1: "#BFE0F5", s2: "#5A9FC9", icon: '<path d="M3 8q3-3 6 0t6 0 6 0M3 13q3-3 6 0t6 0 6 0M3 18q3-3 6 0t6 0 6 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' },
+    grassland: { label: "Open land", f: "#B9831A", f2: "#8A5E0E", t: "#F4E7C2", tx: "#FCF6E4", s1: "#FBE7A6", s2: "#E2B24A", icon: '<path d="M4 21C4 14 5 9 8 4c.5 6 1 11 1 17zM10 21c0-8 1-13 4-18 1 6 1 12 0 18zM16 21c0-5 1-9 4-12 0 5 0 8-1 12z" fill="#fff"/>' },
+    coast:     { label: "Coast",     f: "#1D7F86", f2: "#135A60", t: "#D2ECEC", tx: "#EEF8F8", s1: "#C8EEF0", s2: "#4FB3B8", icon: '<circle cx="12" cy="8" r="4" fill="#fff"/><path d="M3 16q3-3 6 0t6 0 6 0M3 21q3-3 6 0t6 0 6 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' },
+    urban:     { label: "Urban",     f: "#5B6676", f2: "#3D4654", t: "#DFE3E8", tx: "#F2F4F6", s1: "#D6DBE2", s2: "#8C97A6", icon: '<path d="M3 21V10h6v11zM9 21V3h7v18zM16 21v-8h5v8z" fill="#fff"/>' },
+    mountain:  { label: "Mountain",  f: "#6B4AA0", f2: "#4B3275", t: "#E4DCF1", tx: "#F4EFFA", s1: "#D9CDF0", s2: "#8F78C4", icon: '<path d="M2 20 9 6l4 7 3-4 6 11z" fill="#fff"/>' }
+  };
+  var RARITY = ["", "Very common", "Common", "Uncommon", "Rare", "Very rare"];
+
+  var SAMPLES = [
+    { id: "sample-1", no: 1, createdAt: 1, name: "Eurasian Tree Sparrow", sci: "Passer montanus", family: "Passeridae", habitat: "urban", rarity: 1, lengthCm: 14, wingspanCm: 21, colors: ["#8A5A3A", "#C9A27A"], studied: true, seen: true, photo: "",
+      call: "Flat, metallic chirps and chatter.", notes: "Sample card. Chestnut cap, black patch on a white cheek. Males and females look alike. Lives close to people.",
+      sightings: [{ id: "s1", date: "2026-11-14", place: "Sample sighting", note: "Small flock on a fence." }] },
+    { id: "sample-2", no: 2, createdAt: 2, name: "Barn Swallow", sci: "Hirundo rustica", family: "Hirundinidae", habitat: "grassland", rarity: 2, lengthCm: 18, wingspanCm: 33, colors: ["#1F3A6E", "#C8602A"], studied: true, seen: false, photo: "",
+      call: "A quick twittering song and a sharp 'vit-vit'.", notes: "Sample card. Deeply forked tail, rust-red throat, blue-black back. Catches insects low over open fields.", sightings: [] },
+    { id: "sample-3", no: 3, createdAt: 3, name: "Common Kingfisher", sci: "Alcedo atthis", family: "Alcedinidae", habitat: "wetland", rarity: 3, lengthCm: 16, wingspanCm: 25, colors: ["#1C8FB0", "#E07A2E"], studied: false, seen: true, photo: "",
+      call: "A thin, high 'tseee' in flight.", notes: "Sample card. Bright blue-green back, orange underparts, short tail. Dives from a perch for small fish.",
+      sightings: [{ id: "s2", date: "2026-10-03", place: "Sample sighting", note: "On a branch over a pond." }] }
+  ];
+
+  /* ---------- small helpers ---------- */
+  function h(tag, props) {
+    var el = document.createElement(tag);
+    if (props) {
+      Object.keys(props).forEach(function (k) {
+        var v = props[k];
+        if (v == null || v === false) return;
+        if (k === "class") el.className = v;
+        else if (k === "text") el.textContent = v;
+        else if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), v);
+        else if (k === "value" || k === "checked" || k === "selected" || k === "disabled") el[k] = v;
+        else el.setAttribute(k, v === true ? "" : String(v));
+      });
+    }
+    for (var i = 2; i < arguments.length; i++) {
+      var kids = [].concat(arguments[i]);
+      for (var j = 0; j < kids.length; j++) {
+        var c = kids[j];
+        if (c == null || c === false) continue;
+        el.append(c.nodeType ? c : document.createTextNode(String(c)));
+      }
+    }
+    return el;
+  }
+  function svgEl(str) {
+    var t = document.createElement("template");
+    t.innerHTML = str.trim();
+    return t.content.firstChild;
+  }
+  function col(v, fallback) { return /^#[0-9a-fA-F]{6}$/.test(v || "") ? v : fallback; }
+  function newId() { return "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function todayIso() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function fmtDate(iso) {
+    var d = new Date(iso + "T00:00:00");
+    return isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  }
+  function fmtNum(n) { return typeof n === "number" && isFinite(n) ? String(Math.round(n * 10) / 10) : "—"; }
+  function cardNo(b) { return "No. " + String(b.no || 0).padStart(3, "0"); }
+  var canTilt = false;
+  try { canTilt = window.matchMedia("(hover: hover)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+  /* ---------- card ---------- */
+  function starsSvg(n) {
+    n = Math.max(0, Math.min(5, n | 0));
+    var s = "";
+    for (var i = 0; i < n; i++) {
+      s += '<polygon transform="translate(' + (i * 24) + ' 0)" points="12,2 15,9 22,9.5 16.5,14.5 18.5,22 12,18 5.5,22 7.5,14.5 2,9.5 9,9" fill="#F2B705" stroke="#8A5E0E" stroke-width="1.2" stroke-linejoin="round"/>';
+    }
+    return '<svg viewBox="0 0 ' + Math.max(24, n * 24) + ' 24" aria-hidden="true">' + s + "</svg>";
+  }
+  function birdSvg(b) {
+    var c1 = col(b.colors && b.colors[0], "#7A5C3E");
+    var c2 = col(b.colors && b.colors[1], "#C98A4B");
+    return '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of a bird">' +
+      '<rect x="8" y="77" width="84" height="4.5" rx="2.2" fill="#5A4632"/>' +
+      '<polygon points="27,57 6,78 13,83 36,66" fill="' + c2 + '"/>' +
+      '<ellipse cx="48" cy="57" rx="25" ry="17" transform="rotate(-14 48 57)" fill="' + c1 + '"/>' +
+      '<circle cx="70" cy="40" r="12.5" fill="' + c1 + '"/>' +
+      '<path d="M30 56 Q46 40 67 60 Q50 72 30 56Z" fill="' + c2 + '"/>' +
+      '<polygon points="80,37 95,42 80,47" fill="#E0A030"/>' +
+      '<circle cx="74" cy="38" r="2.6" fill="#fff"/><circle cx="74.6" cy="38" r="1.3" fill="#111"/>' +
+      '<rect x="45.5" y="71" width="1.8" height="7" fill="#3a2e22"/><rect x="54" y="71" width="1.8" height="7" fill="#3a2e22"/>' +
+      "</svg>";
+  }
+  function attachTilt(wrap) {
+    if (!canTilt) return;
+    var card = wrap.firstChild;
+    wrap.addEventListener("pointermove", function (e) {
+      var r = wrap.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--ry", ((x - 0.5) * 10).toFixed(2) + "deg");
+      card.style.setProperty("--rx", ((0.5 - y) * 10).toFixed(2) + "deg");
+      card.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+      card.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+    });
+    wrap.addEventListener("pointerleave", function () {
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+    });
+  }
+  function buildCard(b) {
+    var hb = HAB[b.habitat] || HAB.forest;
+    var seen = !!b.seen, studied = !!b.studied;
+    var tags = [b.family || "Bird"];
+    tags.push(seen ? "Seen" : "Unseen");
+    if (studied) tags.push("Studied");
+    var len = (b.name || "").length;
+    var art = h("div", { class: "c-art" });
+    if (b.photo && /^data:image\//.test(b.photo)) art.append(h("img", { src: b.photo, alt: "Photo of " + b.name }));
+    else art.append(svgEl(birdSvg(b)));
+    if (!seen) art.append(h("span", { class: "ribbon", text: "Not yet seen" }));
+
+    var orb = h("span", { class: "orb", title: hb.label });
+    orb.append(svgEl('<svg viewBox="0 0 24 24" aria-hidden="true">' + hb.icon + "</svg>"));
+    var stars = h("div", { class: "c-stars", title: RARITY[b.rarity] || "" });
+    stars.append(svgEl(starsSvg(b.rarity || 0)));
+
+    var text = h("div", { class: "c-text" },
+      b.call ? h("p", { class: "call", text: b.call }) : null,
+      b.notes ? h("p", { text: b.notes }) : (b.call ? null : h("p", { text: "No notes yet." })));
+
+    var card = h("article", { class: "card", "data-seen": seen ? "1" : "0" },
+      h("div", { class: "card-inner" },
+        h("header", { class: "c-name " + (len > 24 ? "n3" : len > 17 ? "n2" : "n1") }, h("h3", { text: b.name }), orb),
+        stars,
+        art,
+        h("div", { class: "c-meta" }, h("span", { class: "c-type", text: "[" + tags.join(" / ") + "]" }), h("span", { class: "c-no", text: cardNo(b) })),
+        text,
+        h("div", { class: "c-foot" }, h("i", { text: b.sci || "" }), h("b", { text: "LEN/" + fmtNum(b.lengthCm) + " WS/" + fmtNum(b.wingspanCm) }))));
+    card.style.setProperty("--f", hb.f);
+    card.style.setProperty("--f2", hb.f2);
+    card.style.setProperty("--t", hb.t);
+    card.style.setProperty("--tx", hb.tx);
+    card.style.setProperty("--s1", hb.s1);
+    card.style.setProperty("--s2", hb.s2);
+    var wrap = h("div", { class: "card-wrap" }, card);
+    attachTilt(wrap);
+    return wrap;
+  }
+
+  /* ---------- state ---------- */
+  var birds = [];
+  var ready = false;
+  var hadCards = false;
+  try { hadCards = localStorage.getItem("birdex-had") === "1"; } catch (e) {}
+  var ui = { mode: null, id: null, confirm: false };
+  var filt = { q: "", status: "all", hab: "all", sort: "no" };
+  var lastFocus = null;
+  var els = {};
+  var statusTimer = null;
+
+  function previewing() { return !(ready && birds.length > 0); }
+  function allList() { return previewing() ? SAMPLES : birds; }
+  function say(msg, isErr) {
+    els.status.textContent = msg || "";
+    els.status.className = "status" + (isErr ? " err" : "");
+    clearTimeout(statusTimer);
+    if (msg && !isErr) statusTimer = setTimeout(function () { els.status.textContent = ""; }, 4000);
+  }
+
+  /* ---------- storage: IndexedDB on this device ---------- */
+  var canWrite = false;
+  var dbp = null;
+  function idb() {
+    if (dbp) return dbp;
+    dbp = new Promise(function (resolve, reject) {
+      var r = indexedDB.open("birdex", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("birds", { keyPath: "id" }); };
+      r.onsuccess = function () { resolve(r.result); };
+      r.onerror = function () { reject(r.error); };
+    });
+    return dbp;
+  }
+  function tx(mode, fn) {
+    return idb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var t = db.transaction("birds", mode);
+        var req = fn(t.objectStore("birds"));
+        t.oncomplete = function () { resolve(req ? req.result : undefined); };
+        t.onerror = function () { reject(t.error); };
+        t.onabort = function () { reject(t.error || new Error("aborted")); };
+      });
+    });
+  }
+  function sortList(list) {
+    return list.slice().sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+  }
+  function renderSync() { els.sync.textContent = canWrite ? "Saved on this phone." : ""; }
+
+  function setBirds(list) {
+    birds = list;
+    ready = true;
+    if (list.length) { try { localStorage.setItem("birdex-had", "1"); } catch (e) {} hadCards = true; }
+    renderHeader();
+    renderGrid();
+    var ae = document.activeElement;
+    var typing = ae && els.overlay.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+    if (ui.mode === "detail" && !typing) renderOverlay();
+  }
+  function upsertLocal(b) {
+    var i = birds.findIndex(function (x) { return x.id === b.id; });
+    var next = birds.slice();
+    if (i < 0) next.push(b); else next[i] = b;
+    birds = next;
+    ready = true;
+    renderHeader();
+    renderGrid();
+  }
+  function persist(b) {
+    var clean = JSON.parse(JSON.stringify(b));
+    return tx("readwrite", function (s) { return s.put(clean); }).then(function () { upsertLocal(b); });
+  }
+  function removeBird(id) {
+    return tx("readwrite", function (s) { return s.delete(id); }).then(function () {
+      birds = birds.filter(function (x) { return x.id !== id; });
+      renderHeader();
+      renderGrid();
+    });
+  }
+
+  /* ---------- backup ---------- */
+  function download(blob, name, msg) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    msg.textContent = "Backup saved to your downloads.";
+  }
+  function doExport(msg) {
+    if (!birds.length) { msg.textContent = "Nothing to export yet."; return; }
+    var payload = JSON.stringify({ app: "birdex", version: 1, exported: new Date().toISOString(), birds: birds }, null, 1);
+    var name = "birdex-backup-" + todayIso() + ".json";
+    var blob = new Blob([payload], { type: "application/json" });
+    var f = null;
+    try { f = new File([blob], name, { type: "application/json" }); } catch (e) {}
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: "Birdex backup" }).then(function () { msg.textContent = "Backup shared."; }, function (err) {
+        if (err && err.name === "AbortError") return;
+        download(blob, name, msg);
+      });
+      return;
+    }
+    download(blob, name, msg);
+  }
+  function backupView() {
+    var msg = h("p", { class: "hint", role: "status" });
+    var file = h("input", { id: "b-file", type: "file", accept: "application/json,.json" });
+    file.addEventListener("change", function () {
+      var f = file.files && file.files[0];
+      if (!f) return;
+      msg.textContent = "Reading backup…";
+      f.text().then(function (t) {
+        var o = JSON.parse(t);
+        var arr = Array.isArray(o) ? o : o.birds;
+        if (!Array.isArray(arr)) throw new Error("shape");
+        var good = arr.filter(function (b) { return b && typeof b.id === "string" && typeof b.name === "string"; });
+        if (!good.length) throw new Error("empty");
+        return good.reduce(function (p, b) { return p.then(function () { return persist(b); }); }, Promise.resolve()).then(function () {
+          msg.textContent = "Imported " + good.length + " card" + (good.length === 1 ? "" : "s") + ".";
+        });
+      }).catch(function () { msg.textContent = "That file isn't a Birdex backup."; });
+    });
+    return h("div", { class: "panel", tabindex: "-1", role: "dialog", "aria-modal": "true", "aria-label": "Backup", style: "width:min(520px,100%)" },
+      h("div", { class: "form" },
+        h("h2", { text: "Backup" }),
+        h("p", { text: "Your cards live only on this phone. Save a backup file now and then, or use it to move your cards to another phone." }),
+        h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: function () { doExport(msg); } }, "Export backup")),
+        h("div", { class: "field" }, h("label", { for: "b-file", text: "Import a backup" }), file, h("p", { class: "hint", text: "Cards with the same id are replaced. Everything else is kept." })),
+        msg,
+        h("div", { class: "form-actions" }, h("button", { class: "btn", type: "button", onclick: closeOverlay }, "Close"))));
+  }
+  function openBackup() { lastFocus = document.activeElement; ui = { mode: "backup", id: null, confirm: false }; renderOverlay(true); }
+
+  /* ---------- header, toolbar, grid ---------- */
+  function renderHeader() {
+    var list = allList();
+    var total = list.length, seen = list.filter(function (b) { return b.seen; }).length, studied = list.filter(function (b) { return b.studied; }).length;
+    els.count.replaceChildren();
+    if (!ready && !hadCards) {
+      els.count.append(h("span", { text: "Sample deck" }));
+    } else if (!ready) {
+      els.count.append(h("span", { text: "Opening your deck…" }));
+    } else if (previewing()) {
+      els.count.append(h("span", { text: "Sample deck" }));
+    } else {
+      els.count.append(h("span", null, h("b", { text: String(total) }), " cards"), h("span", null, h("b", { text: String(seen) }), " seen"), h("span", null, h("b", { text: String(studied) }), " studied"));
+    }
+    els.fill.style.width = previewing() || !total ? "0%" : Math.round((seen / total) * 100) + "%";
+    els.newBtn.disabled = !canWrite;
+  }
+  function visible() {
+    var q = filt.q.trim().toLowerCase();
+    var sorters = {
+      no: function (a, b) { return (a.no || 0) - (b.no || 0); },
+      "new": function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); },
+      az: function (a, b) { return (a.name || "").localeCompare(b.name || ""); },
+      rare: function (a, b) { return (b.rarity || 0) - (a.rarity || 0) || (a.name || "").localeCompare(b.name || ""); }
+    };
+    return allList().filter(function (b) {
+      if (q && [b.name, b.sci, b.family, b.notes, b.call].join(" ").toLowerCase().indexOf(q) < 0) return false;
+      if (filt.hab !== "all" && b.habitat !== filt.hab) return false;
+      if (filt.status === "seen" && !b.seen) return false;
+      if (filt.status === "studied" && !b.studied) return false;
+      if (filt.status === "unseen" && b.seen) return false;
+      return true;
+    }).sort(sorters[filt.sort]);
+  }
+  function openFromCard(id) { return function () { openDetail(id); }; }
+  function renderGrid() {
+    els.notice.replaceChildren();
+    els.grid.replaceChildren();
+    if (!ready && hadCards) {
+      for (var i = 0; i < 4; i++) els.grid.append(h("div", { class: "skel" }));
+      return;
+    }
+    if (previewing() && ready) {
+      els.notice.append(h("div", { class: "notice" },
+        h("p", { text: "These are sample cards. Add your first bird and the samples go away." }),
+        h("button", { class: "btn primary", type: "button", onclick: function () { openForm(null); } }, "Add your first bird")));
+    }
+    var list = visible();
+    if (!list.length) {
+      els.grid.append(h("p", { class: "empty", text: "No cards match these filters." }));
+      return;
+    }
+    list.forEach(function (b) {
+      var w = buildCard(b);
+      w.setAttribute("role", "button");
+      w.setAttribute("tabindex", "0");
+      w.setAttribute("aria-label", b.name + ", " + (b.seen ? "seen" : "not yet seen") + (b.studied ? ", studied" : ""));
+      w.addEventListener("click", openFromCard(b.id));
+      w.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(b.id); } });
+      els.grid.append(w);
+    });
+  }
+
+  /* ---------- overlay ---------- */
+  function openDetail(id) { lastFocus = document.activeElement; ui = { mode: "detail", id: id, confirm: false }; renderOverlay(true); }
+  function openForm(id) { lastFocus = document.activeElement; ui = { mode: "form", id: id, confirm: false }; renderOverlay(true); }
+  function closeOverlay() {
+    ui = { mode: null, id: null, confirm: false };
+    renderOverlay();
+    if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus();
+  }
+  function renderOverlay(focusPanel) {
+    if (!ui.mode) { els.overlay.hidden = true; els.overlay.replaceChildren(); document.body.style.overflow = ""; return; }
+    var key = document.activeElement && document.activeElement.getAttribute ? document.activeElement.getAttribute("data-key") : null;
+    var panel = ui.mode === "form" ? formView() : ui.mode === "backup" ? backupView() : detailView();
+    if (!panel) { closeOverlay(); return; }
+    els.overlay.hidden = false;
+    document.body.style.overflow = "hidden";
+    els.overlay.replaceChildren(panel);
+    if (focusPanel) panel.focus();
+    else if (key) { var t = els.overlay.querySelector('[data-key="' + key + '"]'); if (t) t.focus(); }
+  }
+
+  function patch(b, p, okMsg) {
+    return persist(Object.assign({}, b, p)).then(function () { if (okMsg) say(okMsg); renderOverlay(); }, function (e) { console.error(e); say("Couldn't save that change. Try again.", true); });
+  }
+
+  function detailView() {
+    var b = allList().filter(function (x) { return x.id === ui.id; })[0];
+    if (!b) return null;
+    var prev = previewing();
+    var hb = HAB[b.habitat] || HAB.forest;
+    var sights = (b.sightings || []).slice().sort(function (x, y) { return (y.date || "").localeCompare(x.date || ""); });
+
+    var toggles = h("div", { class: "row" },
+      h("button", { class: "btn", type: "button", "data-key": "t-seen", "aria-pressed": b.seen ? "true" : "false", disabled: prev, onclick: function () { patch(b, { seen: !b.seen }); } }, b.seen ? "Seen" : "Mark as seen"),
+      h("button", { class: "btn", type: "button", "data-key": "t-studied", "aria-pressed": b.studied ? "true" : "false", disabled: prev, onclick: function () { patch(b, { studied: !b.studied }); } }, b.studied ? "Studied" : "Mark as studied"));
+
+    var facts = h("dl", { class: "facts" },
+      h("div", null, h("dt", { text: "Habitat" }), h("dd", { text: hb.label })),
+      h("div", null, h("dt", { text: "Family" }), h("dd", { text: b.family || "—" })),
+      h("div", null, h("dt", { text: "Rarity" }), h("dd", { text: b.rarity ? b.rarity + " of 5, " + RARITY[b.rarity].toLowerCase() : "—" })),
+      h("div", null, h("dt", { text: "Length" }), h("dd", { text: b.lengthCm == null ? "—" : fmtNum(b.lengthCm) + " cm" })),
+      h("div", null, h("dt", { text: "Wingspan" }), h("dd", { text: b.wingspanCm == null ? "—" : fmtNum(b.wingspanCm) + " cm" })),
+      h("div", null, h("dt", { text: "Card" }), h("dd", { text: cardNo(b) })));
+
+    var saved = h("p", { class: "saved", role: "status" });
+    var notes = h("textarea", { class: "textarea", id: "d-notes", "data-key": "d-notes", maxlength: 4000, placeholder: "What you noticed, how to tell it apart, where it likes to be…", disabled: prev, value: b.notes || "" });
+    notes.addEventListener("change", function () {
+      persist(Object.assign({}, b, { notes: notes.value.trim() })).then(function () { saved.textContent = "Saved"; setTimeout(function () { saved.textContent = ""; }, 2500); }, function (e) { console.error(e); say("Couldn't save your notes. Try again.", true); });
+    });
+
+    var list = h("ul", { class: "sightings" });
+    if (!sights.length) list.append(h("li", null, h("span", { text: "" }), h("span", { text: "No sightings logged yet." }), h("span", { text: "" })));
+    sights.forEach(function (s) {
+      list.append(h("li", null,
+        h("time", { text: fmtDate(s.date) }),
+        h("span", { text: s.place || "Somewhere" }),
+        prev ? h("span", { text: "" }) : h("button", { class: "btn small", type: "button", onclick: function () { patch(b, { sightings: (b.sightings || []).filter(function (x) { return x.id !== s.id; }) }); } }, "Remove"),
+        s.note ? h("small", { text: s.note }) : null));
+    });
+
+    var sForm = null;
+    if (!prev) {
+      var sd = h("input", { class: "input", id: "s-date", type: "date", value: todayIso(), required: true, "aria-label": "Date seen" });
+      var sp = h("input", { class: "input", id: "s-place", type: "text", maxlength: 120, placeholder: "Where did you see it?", "aria-label": "Place" });
+      var sn = h("input", { class: "input wide", id: "s-note", type: "text", maxlength: 300, placeholder: "Behavior, time of day, who was with you (optional)", "aria-label": "Sighting note" });
+      sForm = h("form", { class: "add-sighting", onsubmit: function (e) {
+        e.preventDefault();
+        if (!sd.value) return;
+        var entry = { id: newId(), date: sd.value, place: sp.value.trim(), note: sn.value.trim() };
+        patch(b, { sightings: (b.sightings || []).concat([entry]), seen: true }, "Sighting logged.");
+      } }, sd, sp, h("div", { class: "wide" }, sn), h("button", { class: "btn primary wide", type: "submit" }, "Log sighting"));
+    }
+
+    var actions;
+    if (prev) {
+      actions = h("div", { class: "actions" }, h("span", { class: "hint", text: "Sample card. Add your own bird to start logging." }), h("button", { class: "btn", type: "button", onclick: closeOverlay }, "Close"));
+    } else if (ui.confirm) {
+      actions = h("div", { class: "actions" },
+        h("div", { class: "confirm" }, h("span", { text: "Delete this card and its sightings?" }),
+          h("button", { class: "btn danger", type: "button", "data-key": "del-yes", onclick: function () {
+            removeBird(b.id).then(function () { closeOverlay(); say("Card deleted."); }, function (e) { console.error(e); say("Couldn't delete the card. Try again.", true); });
+          } }, "Delete"),
+          h("button", { class: "btn", type: "button", onclick: function () { ui.confirm = false; renderOverlay(); } }, "Keep it")));
+    } else {
+      actions = h("div", { class: "actions" },
+        h("div", { class: "row" },
+          h("button", { class: "btn", type: "button", "data-key": "edit", onclick: function () { ui = { mode: "form", id: b.id, confirm: false }; renderOverlay(true); } }, "Edit card"),
+          h("button", { class: "btn danger", type: "button", onclick: function () { ui.confirm = true; renderOverlay(); } }, "Delete")),
+        h("button", { class: "btn", type: "button", onclick: closeOverlay }, "Close"));
+    }
+
+    return h("div", { class: "panel", tabindex: "-1", role: "dialog", "aria-modal": "true", "aria-label": b.name },
+      h("div", { class: "detail" },
+        h("div", { class: "detail-card" }, buildCard(b)),
+        h("div", { class: "detail-info" },
+          h("div", { class: "d-head" }, h("div", null, h("h2", { text: b.name }), h("p", { text: b.sci || "" }))),
+          toggles,
+          facts,
+          b.call ? h("div", { class: "sec" }, h("h3", { text: "Call or song" }), h("p", { text: b.call })) : null,
+          h("div", { class: "sec" }, h("h3", null, h("label", { for: "d-notes", text: "Notes" })), notes, saved),
+          h("div", { class: "sec" }, h("h3", { text: "Sightings" }), list, sForm),
+          actions)));
+  }
+
+  function readPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onerror = function () { reject(fr.error); };
+      fr.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error("bad image")); };
+        img.onload = function () {
+          var s = Math.min(img.width, img.height), sx = (img.width - s) / 2, sy = (img.height - s) / 2, out = 420;
+          var cv = document.createElement("canvas");
+          cv.width = cv.height = out;
+          cv.getContext("2d").drawImage(img, sx, sy, s, s, 0, 0, out, out);
+          resolve(cv.toDataURL("image/jpeg", 0.82));
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function formView() {
+    var ex = ui.id ? birds.filter(function (x) { return x.id === ui.id; })[0] : null;
+    if (ui.id && !ex) return null;
+    var d = ex || { name: "", sci: "", family: "", habitat: "forest", rarity: 2, lengthCm: null, wingspanCm: null, colors: ["#7A5C3E", "#C98A4B"], studied: false, seen: false, call: "", notes: "", photo: "" };
+    var photo = d.photo || "";
+
+    function field(label, id, control, hint) {
+      return h("div", { class: "field" }, h("label", { for: id, text: label }), control, hint ? h("p", { class: "hint", text: hint }) : null);
+    }
+    var name = h("input", { class: "input", id: "f-name", type: "text", required: true, maxlength: 60, autocomplete: "off", value: d.name });
+    var sci = h("input", { class: "input", id: "f-sci", type: "text", maxlength: 80, autocomplete: "off", value: d.sci || "" });
+    var fam = h("input", { class: "input", id: "f-family", type: "text", maxlength: 60, autocomplete: "off", value: d.family || "" });
+    var hab = h("select", { class: "select", id: "f-habitat", style: "width:100%" });
+    Object.keys(HAB).forEach(function (k) { hab.append(h("option", { value: k, selected: k === d.habitat, text: HAB[k].label })); });
+    var rar = h("select", { class: "select", id: "f-rarity", style: "width:100%" });
+    for (var r = 1; r <= 5; r++) rar.append(h("option", { value: String(r), selected: r === d.rarity, text: r + " – " + RARITY[r] }));
+    var len = h("input", { class: "input", id: "f-len", type: "number", min: 0, max: 400, step: "0.1", inputmode: "decimal", value: d.lengthCm == null ? "" : d.lengthCm });
+    var ws = h("input", { class: "input", id: "f-ws", type: "number", min: 0, max: 500, step: "0.1", inputmode: "decimal", value: d.wingspanCm == null ? "" : d.wingspanCm });
+    var c1 = h("input", { id: "f-c1", type: "color", value: col(d.colors && d.colors[0], "#7A5C3E") });
+    var c2 = h("input", { id: "f-c2", type: "color", value: col(d.colors && d.colors[1], "#C98A4B") });
+    var call = h("input", { class: "input", id: "f-call", type: "text", maxlength: 160, autocomplete: "off", value: d.call || "" });
+    var notes = h("textarea", { class: "textarea", id: "f-notes", maxlength: 4000, value: d.notes || "" });
+    var seen = h("input", { id: "f-seen", type: "checkbox", checked: !!d.seen });
+    var studied = h("input", { id: "f-studied", type: "checkbox", checked: !!d.studied });
+
+    var thumb = h("div", { class: "thumb" });
+    var photoMsg = h("p", { class: "hint" });
+    var removeBtn = h("button", { class: "btn small", type: "button", onclick: function () { photo = ""; drawThumb(); } }, "Remove photo");
+    function drawThumb() {
+      thumb.replaceChildren();
+      if (photo) thumb.append(h("img", { src: photo, alt: "Selected photo" }));
+      else thumb.append(document.createTextNode("No photo"));
+      removeBtn.hidden = !photo;
+    }
+    var file = h("input", { id: "f-photo", type: "file", accept: "image/*", onchange: function () {
+      var f = file.files && file.files[0];
+      if (!f) return;
+      photoMsg.textContent = "Reading photo…";
+      readPhoto(f).then(function (url) { photo = url; photoMsg.textContent = ""; drawThumb(); }, function () { photoMsg.textContent = "Couldn't read that image. Try a JPG or PNG."; });
+    } });
+    drawThumb();
+
+    var saveBtn = h("button", { class: "btn primary", type: "submit" }, ex ? "Save changes" : "Add card");
+    var form = h("form", { class: "form", onsubmit: function (e) {
+      e.preventDefault();
+      var nm = name.value.trim();
+      if (!nm) { name.focus(); return; }
+      function num(x) { var n = parseFloat(x); return isFinite(n) && n >= 0 ? Math.round(n * 10) / 10 : null; }
+      var data = {
+        name: nm, sci: sci.value.trim(), family: fam.value.trim(), habitat: hab.value, rarity: +rar.value,
+        lengthCm: num(len.value), wingspanCm: num(ws.value), colors: [c1.value, c2.value],
+        studied: studied.checked, seen: seen.checked, call: call.value.trim(), notes: notes.value.trim(), photo: photo
+      };
+      var bird;
+      if (ex) bird = Object.assign({}, ex, data);
+      else {
+        var maxNo = birds.reduce(function (m, x) { return Math.max(m, x.no || 0); }, 0);
+        bird = Object.assign({ id: newId(), no: maxNo + 1, createdAt: Date.now(), sightings: [] }, data);
+      }
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving…";
+      persist(bird).then(function () { ui = { mode: "detail", id: bird.id, confirm: false }; renderOverlay(true); }, function (err) {
+        console.error(err);
+        say("Couldn't save the card. Try again.", true);
+        saveBtn.disabled = false;
+        saveBtn.textContent = ex ? "Save changes" : "Add card";
+      });
+    } },
+      h("h2", { text: ex ? "Edit card" : "New card" }),
+      h("div", { class: "cols" }, field("Bird name", "f-name", name), field("Scientific name", "f-sci", sci)),
+      h("div", { class: "cols" }, field("Family", "f-family", fam), field("Habitat", "f-habitat", hab), field("Rarity", "f-rarity", rar)),
+      h("div", { class: "cols" }, field("Length (cm)", "f-len", len), field("Wingspan (cm)", "f-ws", ws)),
+      h("div", { class: "field" }, h("span", { class: "lab", text: "Status" }), h("div", { class: "checks" },
+        h("label", null, seen, "I've seen this bird"), h("label", null, studied, "I've studied it"))),
+      h("div", { class: "field" }, h("span", { class: "lab", text: "Photo" }), h("div", { class: "photo-row" }, thumb, h("div", null, file, photoMsg, removeBtn)),
+        h("p", { class: "hint", text: "Optional. Without a photo the card shows a bird drawn in the two colors below." })),
+      h("div", { class: "cols" }, field("Main plumage color", "f-c1", c1), field("Accent color", "f-c2", c2)),
+      field("Call or song", "f-call", call, "Shown in italics at the top of the card text."),
+      field("Notes", "f-notes", notes),
+      h("div", { class: "form-actions" },
+        h("button", { class: "btn", type: "button", onclick: function () { if (ex) { ui = { mode: "detail", id: ex.id, confirm: false }; renderOverlay(true); } else closeOverlay(); } }, "Cancel"),
+        saveBtn));
+    return h("div", { class: "panel", tabindex: "-1", role: "dialog", "aria-modal": "true", "aria-label": ex ? "Edit card" : "New card" }, form);
+  }
+
+  /* ---------- shell ---------- */
+  function buildShell() {
+    var app = document.getElementById("app");
+    els.count = h("p", { class: "count" });
+    els.fill = h("span");
+    els.backupBtn = h("button", { class: "btn", type: "button", onclick: openBackup }, "Backup");
+    els.newBtn = h("button", { class: "btn primary", type: "button", disabled: true, onclick: function () { openForm(null); } }, "New card");
+    els.status = h("p", { class: "status", role: "status", "aria-live": "polite" });
+    els.sync = h("p", { class: "sync", role: "status", "aria-live": "polite" });
+
+    var search = h("input", { class: "input", id: "q", type: "search", placeholder: "Search name, family, notes", "aria-label": "Search cards", oninput: function (e) { filt.q = e.target.value; renderGrid(); } });
+    var chips = h("div", { class: "chips", role: "group", "aria-label": "Filter by status" });
+    [["all", "All"], ["seen", "Seen"], ["studied", "Studied"], ["unseen", "Not yet seen"]].forEach(function (p) {
+      var b = h("button", { class: "btn small", type: "button", "aria-pressed": filt.status === p[0] ? "true" : "false", text: p[1] });
+      b.addEventListener("click", function () {
+        filt.status = p[0];
+        [].forEach.call(chips.children, function (c) { c.setAttribute("aria-pressed", c === b ? "true" : "false"); });
+        renderGrid();
+      });
+      chips.append(b);
+    });
+    var habSel = h("select", { class: "select", id: "hab", "aria-label": "Filter by habitat", onchange: function (e) { filt.hab = e.target.value; renderGrid(); } }, h("option", { value: "all", text: "All habitats" }));
+    Object.keys(HAB).forEach(function (k) { habSel.append(h("option", { value: k, text: HAB[k].label })); });
+    var sortSel = h("select", { class: "select", id: "sort", "aria-label": "Sort cards", onchange: function (e) { filt.sort = e.target.value; renderGrid(); } },
+      h("option", { value: "no", text: "Card number" }), h("option", { value: "new", text: "Newest first" }), h("option", { value: "az", text: "A to Z" }), h("option", { value: "rare", text: "Rarest first" }));
+
+    els.notice = h("div");
+    els.grid = h("div", { class: "grid" });
+    els.overlay = h("div", { class: "overlay", hidden: true, onclick: function (e) { if (e.target === els.overlay) closeOverlay(); } });
+
+    app.append(
+      h("header", { class: "top" },
+        h("div", { class: "title" }, h("h1", { text: "Birdex" }), h("p", { class: "sub", text: "Birds I've studied and seen" })),
+        h("div", { class: "summary" }, els.count, h("div", { class: "bar", role: "presentation" }, els.fill), els.sync),
+        h("div", { class: "row" }, els.backupBtn, els.newBtn)),
+      els.status,
+      h("div", { class: "toolbar" }, h("div", { class: "search" }, search), chips, habSel, sortSel),
+      els.notice,
+      els.grid,
+      els.overlay);
+
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && ui.mode) closeOverlay(); });
+  }
+
+  function boot() {
+    buildShell();
+    renderHeader();
+    renderGrid();
+    if (!window.indexedDB) { say("This browser can't save cards. Open the page in Safari.", true); return; }
+    tx("readonly", function (s) { return s.getAll(); }).then(function (list) {
+      canWrite = true;
+      setBirds(sortList(list || []));
+      renderSync();
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    }).catch(function (e) { console.error(e); say("Couldn't open the saved cards on this device.", true); });
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+    }
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
