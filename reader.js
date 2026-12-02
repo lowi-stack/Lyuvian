@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var KEYS = { owner: "lyuvian-owner-photo", binder: "lyuvian-binder-v1", cache: "lyuvian-wiki-cache-v1" };
-  var state = { mode: "idle", active: null, stream: null, busy: false };
+  var state = { mode: "idle", active: null, stream: null, busy: false, transition: 0 };
   var $ = function (s, root) { return (root || document).querySelector(s); };
   var make = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   function read(key, fallback) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (_) { return fallback; } }
@@ -28,6 +28,9 @@
     } else if (mode === "scanning" || mode === "inserting") {
       owner.hidden = true; preview.hidden = true; screen.classList.add("is-scanning");
       $("#luv-screen-label").textContent = mode === "inserting" ? "CARD DETECTED" : "OPTICAL READ / PROCESSING";
+    } else if (mode === "ejecting") {
+      owner.hidden = true; preview.hidden = true; screen.classList.add("is-scanning");
+      $("#luv-screen-label").textContent = "CARD EJECTING / POWER DOWN";
     } else if (mode === "loaded" && bird) {
       screen.classList.remove("is-scanning"); owner.hidden = true; preview.hidden = false;
       $("#luv-screen-label").textContent = "SPECIMEN / " + bird.title.toUpperCase();
@@ -42,10 +45,11 @@
   }
   function showBird(bird, animate) {
     stopCamera();
+    var token = ++state.transition;
     if (animate) {
       setMode("inserting");
-      setTimeout(function () { setMode("scanning"); }, 320);
-      setTimeout(function () { setMode("loaded", bird); renderBirdDetails(bird); }, 880);
+      setTimeout(function () { if (token === state.transition) setMode("scanning"); }, 320);
+      setTimeout(function () { if (token === state.transition) { setMode("loaded", bird); renderBirdDetails(bird); } }, 880);
     } else { setMode("loaded", bird); renderBirdDetails(bird); }
   }
   function renderBirdDetails(bird) {
@@ -151,7 +155,18 @@
     $("#luv-owner-file").addEventListener("change", function (e) { addPhoto(e.target); });
     $("#luv-photo-reset").addEventListener("click", function () { localStorage.removeItem(KEYS.owner); renderOwner(); status("OWNER DISPLAY RESET."); });
     $("#luv-insert").addEventListener("click", function () { var q = $("#luv-search").value.trim(); if (q) lookup(q, true); else { $("#luv-search").focus(); status("SCAN A QR CODE OR ENTER A BIRD NAME FIRST."); } });
-    $("#luv-eject").addEventListener("click", function () { stopCamera(); setMode("idle"); $("#luv-wiki-details").hidden = true; status("CARD EJECTED / READER STANDBY."); });
+    $("#luv-eject").addEventListener("click", function () {
+      stopCamera();
+      var token = ++state.transition;
+      setMode("ejecting");
+      status("CARD EJECTED / POWERING DOWN.");
+      setTimeout(function () {
+        if (token !== state.transition) return;
+        setMode("idle");
+        $("#luv-wiki-details").hidden = true;
+        status("READER STANDBY / OWNER DISPLAY RESTORED.");
+      }, 360);
+    });
     $("#luv-search-go").addEventListener("click", function () { lookup($("#luv-search").value, true); });
     $("#luv-search").addEventListener("keydown", function (e) { if (e.key === "Enter") lookup(e.target.value, true); });
     $("#luv-camera-start").addEventListener("click", startCamera);
