@@ -10,7 +10,10 @@
   function cache() { return read(KEYS.cache, {}); }
   function persistPhoto(data) { try { localStorage.setItem(KEYS.owner, data); return true; } catch (_) { return false; } }
   function stopCamera() { if (state.stream) state.stream.getTracks().forEach(function (t) { t.stop(); }); state.stream = null; var v = $("#luv-camera"); if (v) v.srcObject = null; }
-  function status(message, bad) { var n = $("#luv-status"); if (n) { n.textContent = message; n.className = "luv-status" + (bad ? " is-error" : ""); } }
+  function status(message, bad) {
+    var n = $("#luv-wiki-status");
+    if (n) { n.textContent = message; n.className = "luv-wiki-status" + (bad ? " is-error" : ""); }
+  }
   function renderOwner() {
     var img = $("#luv-owner-image"), empty = $("#luv-owner-empty"), src = localStorage.getItem(KEYS.owner);
     if (img) { img.src = src || ""; img.hidden = !src; }
@@ -18,32 +21,11 @@
     if (state.mode === "idle") { var screen = $("#luv-screen-label"); if (screen) screen.textContent = src ? "OWNER / FIELD OPERATOR" : "LYUVIAN / STANDBY"; }
   }
   function setMode(mode, bird) {
-    state.mode = mode; state.active = bird || null;
-    var shell = $("#luv-reader"); if (shell) shell.dataset.state = mode;
-    var screen = $("#luv-screen-content"), owner = $("#luv-owner-view"), preview = $("#luv-bird-preview");
-    var seated = $("#luv-seated-card"), seatedTitle = $("#luv-slot-title"), seatedImage = $("#luv-slot-art"), emptyLabel = $("#luv-slot-empty-label");
-    if (seated) { seated.hidden = !(mode === "loaded" && bird); if (emptyLabel) emptyLabel.hidden = mode === "loaded" && !!bird; if (bird && mode === "loaded") { seatedTitle.textContent = bird.title; $("#luv-slot-number").textContent = "LYV / " + String((bird.title.length % 999) + 1).padStart(3,"0"); var artSrc = bird.thumbnail && bird.thumbnail.source; seatedImage.src = artSrc || ""; seatedImage.hidden = !artSrc; } }
-    if (!screen) return;
-    if (mode === "idle") {
-      owner.hidden = false; preview.hidden = true;
-      $("#luv-screen-label").textContent = localStorage.getItem(KEYS.owner) ? "OWNER / FIELD OPERATOR" : "LYUVIAN / STANDBY";
-    } else if (mode === "scanning" || mode === "inserting") {
-      owner.hidden = true; preview.hidden = true; screen.classList.add("is-scanning");
-      $("#luv-screen-label").textContent = mode === "inserting" ? "CARD DETECTED" : "OPTICAL READ / PROCESSING";
-    } else if (mode === "ejecting") {
-      owner.hidden = true; preview.hidden = true; screen.classList.add("is-scanning");
-      $("#luv-screen-label").textContent = "CARD EJECTING / POWER DOWN";
-    } else if (mode === "loaded" && bird) {
-      screen.classList.remove("is-scanning"); owner.hidden = true; preview.hidden = false;
-      $("#luv-screen-label").textContent = "SPECIMEN / " + bird.title.toUpperCase();
-      $("#luv-bird-image").src = (bird.thumbnail && bird.thumbnail.source) || "";
-      $("#luv-bird-image").hidden = !(bird.thumbnail && bird.thumbnail.source);
-      $("#luv-bird-pixel-name").textContent = bird.title;
-      $("#luv-bird-pixel-desc").textContent = bird.description || "AVIAN DATA";
-    }
-    if (mode !== "scanning" && mode !== "inserting") screen.classList.remove("is-scanning");
-    var ejectControl = $("#luv-eject"); if (ejectControl) ejectControl.disabled = mode === "idle";
-    var insertControl = $("#luv-insert"); if (insertControl) insertControl.disabled = mode !== "idle";
+    state.mode = mode;
+    state.active = bird || state.active;
+    if (mode === "scanning" || mode === "inserting") status("SEARCHING WIKIPEDIA…");
+    else if (mode === "loaded" && bird) status("SPECIMEN FOUND / " + bird.title.toUpperCase());
+    else if (mode === "idle") status("READY / SEARCH A SPECIMEN");
   }
   function showBird(bird, animate) {
     stopCamera();
@@ -187,15 +169,16 @@
     } finally { state.busy = false; }
   }
   function renderTray() {
-    var tray = $("#luv-tray"); if (!tray) return; tray.replaceChildren();
+    var tray = $("#luv-wiki-history"); if (!tray) return;
+    tray.replaceChildren();
     var list = binder();
-    $("#luv-tray-count").textContent = String(list.length).padStart(3, "0") + " ARCHIVED";
-    if (!list.length) { tray.append(make("p", "luv-empty", "NO SPECIMENS ARCHIVED. SCAN A CARD OR SEARCH A SPECIES.")); return; }
+    if (!list.length) { tray.append(make("p", "luv-wiki-empty", "No Wikipedia lookups saved yet.")); return; }
     list.forEach(function (b) {
-      var btn = make("button", "luv-tray-item"); btn.type = "button";
+      var btn = make("button", "luv-wiki-history-item"); btn.type = "button";
       if (b.thumbnail && b.thumbnail.source) { var im = make("img"); im.src = b.thumbnail.source; im.alt = ""; btn.append(im); }
-      var copy = make("span", "luv-tray-copy"); copy.append(make("strong", "", b.title), make("small", "", b.description || "AVIAN SPECIMEN"));
-      btn.append(copy); btn.addEventListener("click", function () { lookup(b.title, true); }); tray.append(btn);
+      var copy = make("span", ""); copy.append(make("strong", "", b.title), make("small", "", b.description || "Wikipedia reference"));
+      btn.append(copy); btn.addEventListener("click", function () { $("#luv-wiki-search").value = b.title; lookup(b.title, false); });
+      tray.append(btn);
     });
   }
   function addPhoto(input) {
@@ -235,60 +218,30 @@
     } catch (e) { stopCamera(); status("CAMERA PERMISSION WAS NOT GRANTED OR CAMERA IS UNAVAILABLE.", true); }
   }
   function render() {
-    var app = $("#app"); if (!app || $("#luv-reader")) return;
-    var root = make("section", "luv-reader"); root.id = "luv-reader"; root.dataset.state = "idle";
-    root.innerHTML = '<div class="luv-device-top"><span>LYUVIAN / OPTICAL FIELD READER</span><span class="luv-model">LUV—01 / REV 03</span><button class="luv-hw-btn luv-return" id="luv-back-collection" type="button">COLLECTION / DECK</button></div>' +
-      '<div class="luv-device-body"><aside class="luv-hardware"><div class="luv-owner-module"><div class="luv-module-title">MINI-LED / OWNER DISPLAY</div><div class="luv-screen" id="luv-screen-content"><div id="luv-owner-view"><img id="luv-owner-image" alt="Owner photo" hidden><div id="luv-owner-empty">LYUVIAN<br>FIELD<br>ARCHIVE</div></div><div id="luv-bird-preview" hidden><img id="luv-bird-image" alt="" hidden><strong id="luv-bird-pixel-name"></strong><small id="luv-bird-pixel-desc"></small></div><span class="luv-scanlines"></span></div><div class="luv-screen-label" id="luv-screen-label">LYUVIAN / STANDBY</div><div class="luv-photo-controls"><label class="luv-hw-btn">UPLOAD OWNER PHOTO<input id="luv-owner-file" type="file" accept="image/png,image/jpeg,image/webp" hidden></label><button class="luv-hw-btn" id="luv-photo-reset" type="button">RESET</button></div></div>' +
-      '<div class="luv-slot-module"><div class="luv-module-title">CARD INTERFACE / SLOT 01</div><div class="luv-card-slot"><div class="luv-slot-inner"><div class="luv-sensor-mesh" id="luv-sensor-mesh"></div><div class="luv-contact-pins"><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="luv-slot-empty-label">OPTICAL / NFC SENSOR ARRAY</span><article class="luv-seated-card" id="luv-seated-card" hidden><div class="luv-seated-card-top"><b id="luv-slot-number">LYV / 001</b><span>✦</span></div><img id="luv-slot-art" alt="" hidden><strong id="luv-slot-title">SPECIMEN</strong><small>LYUVIAN / AVIAN FIELD CARD</small></article></div></div><div class="luv-led-row"><i class="luv-led luv-green"></i><i class="luv-led luv-red"></i><span>LINK / READ / ERROR</span></div></div>' +
-      '<div class="luv-dial-module"><span>MODE SELECT / ROTARY</span><button class="luv-rotary" id="luv-mode-dial" type="button" aria-label="Rotate reader mode"><i></i></button><span id="luv-dial-mode">SCAN • BINDER • SEARCH</span></div><div class="luv-bottom-buttons"><button class="luv-hw-btn luv-primary" id="luv-camera-start" type="button">SCAN QR</button><button class="luv-hw-btn" id="luv-eject" type="button" disabled>EJECT</button></div><div class="luv-wires"><i></i><i></i><i></i></div></aside>' +
-      '<main class="luv-console"><div class="luv-console-head"><span>SPECIMEN READER</span><span class="luv-status" id="luv-status">SYSTEM READY / AWAITING CARD</span></div><div class="luv-reader-actions"><button class="luv-hw-btn" id="luv-binder-control" type="button">DEX / BINDER</button><button class="luv-hw-btn" id="luv-search-control" type="button">SEARCH</button><label class="luv-hw-btn luv-qr-upload">LOAD QR IMAGE<input id="luv-qr-file" type="file" accept="image/*" hidden></label></div>' +
-      '<div class="luv-manual"><label for="luv-search">MANUAL SPECIMEN LOOKUP</label><div><input id="luv-search" type="search" placeholder="Golden eagle / Wikipedia title"><button class="luv-hw-btn" id="luv-search-go" type="button">READ</button></div></div><div id="luv-camera-wrap" class="luv-camera-wrap" hidden><video id="luv-camera" playsinline muted></video><button class="luv-hw-btn" id="luv-camera-stop" type="button">STOP CAMERA</button></div>' +
-      '<section class="luv-details" id="luv-wiki-details" hidden></section><div class="luv-archive-head"><span>SCANNED DEX / BINDER</span><span id="luv-tray-count">000 ARCHIVED</span></div><div class="luv-tray" id="luv-tray"></div><div class="luv-virtual-head"><span>VIRTUAL CARD TRAY / TEST LOADS</span><small>LOAD A SPECIMEN INTO THE READER</small></div><div class="luv-virtual-tray"><button class="luv-tray-item" type="button" data-virtual-bird="Golden eagle"><span class="luv-virtual-art">✦</span><span class="luv-tray-copy"><strong>Golden eagle</strong><small>VIRTUAL SPECIMEN / 001</small></span></button><button class="luv-tray-item" type="button" data-virtual-bird="Barn owl"><span class="luv-virtual-art">✧</span><span class="luv-tray-copy"><strong>Barn owl</strong><small>VIRTUAL SPECIMEN / 002</small></span></button><button class="luv-tray-item" type="button" data-virtual-bird="Northern cardinal"><span class="luv-virtual-art">✦</span><span class="luv-tray-copy"><strong>Northern cardinal</strong><small>VIRTUAL SPECIMEN / 003</small></span></button></div>' +
-      '<details class="luv-qr-tool"><summary>QR PRINT UTILITY</summary><div class="luv-qr-form"><label for="luv-qr-title">WIKIPEDIA TITLE</label><input id="luv-qr-title" placeholder="e.g. Golden eagle"><button class="luv-hw-btn" id="luv-qr-generate" type="button">GENERATE QR</button><div id="luv-qr-output"></div></div></details></main></div><div class="luv-device-foot"><span>LYUVIAN ENGINEERED</span><span>DISCOVER / DOCUMENT / COLLECT</span><span>POWER ● 98%</span></div>';
-    var collectionDeck = $(".unit", app);
-    if (collectionDeck) collectionDeck.after(root); else app.append(root);
-    $("#luv-owner-file").addEventListener("change", function (e) { addPhoto(e.target); });
-    $("#luv-photo-reset").addEventListener("click", function () { localStorage.removeItem(KEYS.owner); renderOwner(); status("OWNER DISPLAY RESET."); });
-    $("#luv-eject").addEventListener("click", function () {
-      stopCamera();
-      var token = ++state.transition;
-      setMode("ejecting");
-      status("CARD EJECTED / POWERING DOWN.");
-      setTimeout(function () {
-        if (token !== state.transition) return;
-        setMode("idle");
-        $("#luv-wiki-details").hidden = true;
-        status("READER STANDBY / OWNER DISPLAY RESTORED.");
-      }, 360);
-    });
-    $("#luv-search-go").addEventListener("click", function () { lookup($("#luv-search").value, true); });
-    $("#luv-search").addEventListener("keydown", function (e) { if (e.key === "Enter") lookup(e.target.value, true); });
-    $("#luv-camera-start").addEventListener("click", startCamera);
-    $("#luv-binder-control").addEventListener("click", function () { $("#luv-tray").scrollIntoView({ behavior: "smooth", block: "center" }); status("DEX / BINDER SELECTED."); });
-    $("#luv-search-control").addEventListener("click", function () { $("#luv-search").focus(); status("SEARCH MODE / ENTER A SPECIMEN NAME."); });
-    var dialIndex = 0, dialModes = ["SCAN","BINDER","SEARCH"];
-    $("#luv-mode-dial").addEventListener("click", function () { dialIndex = (dialIndex + 1) % dialModes.length; this.style.setProperty("--dial-turn", (dialIndex * 120) + "deg"); $("#luv-dial-mode").textContent = dialModes[dialIndex] + " MODE"; if (dialModes[dialIndex] === "BINDER") $("#luv-binder-control").click(); else if (dialModes[dialIndex] === "SEARCH") $("#luv-search-control").click(); else { status("SCAN MODE / CAMERA READY."); startCamera(); } });
-    Array.prototype.forEach.call(document.querySelectorAll("[data-virtual-bird]"), function (button) { button.addEventListener("click", function () { lookup(button.getAttribute("data-virtual-bird"), true); }); });
-    $("#luv-camera-stop").addEventListener("click", function () { stopCamera(); $("#luv-camera-wrap").hidden = true; status("CAMERA STOPPED."); });
-    $("#luv-qr-file").addEventListener("change", function (e) { scanImage(e.target.files[0]); e.target.value = ""; });
-    $("#luv-qr-generate").addEventListener("click", function () {
-      var title = normalizeTitle($("#luv-qr-title").value); if (!title) { status("ENTER A WIKIPEDIA TITLE FOR THE QR CODE.", true); return; }
-      var payload = "https://en.wikipedia.org/wiki/" + encodeURIComponent(title.replace(/ /g, "_"));
-      var img = make("img", "luv-qr-image"); img.alt = "QR code for " + title; img.src = "https://api.qrserver.com/v1/create-qr-code/?size=280x280&format=png&data=" + encodeURIComponent(payload);
-      var out = $("#luv-qr-output"); out.replaceChildren(img);
-      var a = make("a", "luv-article-link", "DOWNLOAD QR PNG"); a.href = img.src; a.download = "lyuvian-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-qr.png"; a.target = "_blank"; a.rel = "noopener"; out.append(a);
-    });
-    renderOwner(); renderTray(); setMode("idle");
-    document.addEventListener("lyuvian:collection-result",function(event){
-      var result=event.detail||{};
-      if(state.active&&result.title&&state.active.title.toLowerCase()===result.title.toLowerCase()){
-        status(result.message||"COLLECTION UPDATED.",!!result.error);
-        var button=$("#luv-add-to-collection");
-        if(button&&(result.added||result.duplicate)){button.textContent=result.added?"ADDED TO COLLECTION":"VIEWED IN COLLECTION";button.disabled=true;}
+    var app = $("#app"); if (!app || $("#luv-wikipedia")) return;
+    var root = make("section", "luv-wikipedia"); root.id = "luv-wikipedia";
+    root.innerHTML =
+      '<header class="luv-wiki-header"><div><p>LYUVIAN / REFERENCE ARCHIVE</p><h2>Wikipedia specimen search</h2></div><span>FIELD RESEARCH</span></header>' +
+      '<div class="luv-wiki-search-row"><label class="luv-wiki-search-label" for="luv-wiki-search">SPECIES OR WIKIPEDIA TITLE</label><div><input id="luv-wiki-search" type="search" placeholder="e.g. Golden eagle" autocomplete="off"><button id="luv-wiki-search-go" type="button">SEARCH</button></div></div>' +
+      '<p class="luv-wiki-status" id="luv-wiki-status" role="status">READY / SEARCH A SPECIMEN</p>' +
+      '<section class="luv-details" id="luv-wiki-details" hidden></section>' +
+      '<details class="luv-wiki-history-wrap"><summary>RECENT WIKIPEDIA LOOKUPS</summary><div id="luv-wiki-history" class="luv-wiki-history"></div></details>';
+    var unit = $(".unit", app), deck = $(".collection-deck", app);
+    if (unit) unit.after(root); else if (deck) deck.before(root); else app.append(root);
+    $("#luv-wiki-search-go").addEventListener("click", function () { lookup($("#luv-wiki-search").value, false); });
+    $("#luv-wiki-search").addEventListener("keydown", function (e) { if (e.key === "Enter") lookup(e.target.value, false); });
+    renderTray();
+    window.addEventListener("pagehide", stopCamera);
+    document.addEventListener("lyuvian:collection-result", function(event) {
+      var result = event.detail || {};
+      if (!state.active || !result.title || state.active.title.toLowerCase() !== result.title.toLowerCase()) return;
+      status(result.message || "COLLECTION UPDATED.", !!result.error);
+      var button = $("#luv-add-to-collection");
+      if (button && (result.added || result.duplicate)) {
+        button.textContent = result.added ? "ADDED TO COLLECTION" : "ALREADY IN COLLECTION";
+        button.disabled = true;
       }
     });
-    $("#luv-back-collection").addEventListener("click",function(){var deck=$(".unit");if(deck)deck.scrollIntoView({behavior:"smooth",block:"start"});});
-    window.addEventListener("pagehide", stopCamera);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render); else render();
 })();
