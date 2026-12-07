@@ -588,7 +588,7 @@ body { background:#171615; background-image:radial-gradient(ellipse at 50% 0%,#3
 @media(prefers-reduced-motion:reduce){.luv-reader *{animation:none!important;transition:none!important}}
 
 </style>
-  <link rel="stylesheet" href="reader-motion.css?v=1">
+  <link rel="stylesheet" href="reader-motion.css">
 </head>
 <body>
 <div id="app" class="app"></div>
@@ -603,7 +603,8 @@ body { background:#171615; background-image:radial-gradient(ellipse at 50% 0%,#3
     grassland: { label: "Open land", f: "#B9831A", f2: "#8A5E0E", t: "#F4E7C2", tx: "#FCF6E4", s1: "#FBE7A6", s2: "#E2B24A", icon: '<path d="M4 21C4 14 5 9 8 4c.5 6 1 11 1 17zM10 21c0-8 1-13 4-18 1 6 1 12 0 18zM16 21c0-5 1-9 4-12 0 5 0 8-1 12z" fill="#fff"/>' },
     coast:     { label: "Coast",     f: "#1D7F86", f2: "#135A60", t: "#D2ECEC", tx: "#EEF8F8", s1: "#C8EEF0", s2: "#4FB3B8", icon: '<circle cx="12" cy="8" r="4" fill="#fff"/><path d="M3 16q3-3 6 0t6 0 6 0M3 21q3-3 6 0t6 0 6 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' },
     urban:     { label: "Urban",     f: "#5B6676", f2: "#3D4654", t: "#DFE3E8", tx: "#F2F4F6", s1: "#D6DBE2", s2: "#8C97A6", icon: '<path d="M3 21V10h6v11zM9 21V3h7v18zM16 21v-8h5v8z" fill="#fff"/>' },
-    mountain:  { label: "Mountain",  f: "#6B4AA0", f2: "#4B3275", t: "#E4DCF1", tx: "#F4EFFA", s1: "#D9CDF0", s2: "#8F78C4", icon: '<path d="M2 20 9 6l4 7 3-4 6 11z" fill="#fff"/>' }
+    mountain:  { label: "Mountain",  f: "#6B4AA0", f2: "#4B3275", t: "#E4DCF1", tx: "#F4EFFA", s1: "#D9CDF0", s2: "#8F78C4", icon: '<path d="M2 20 9 6l4 7 3-4 6 11z" fill="#fff"/>' },
+    unknown:   { label: "Unclassified", f: "#365864", f2: "#203b45", t: "#d9e9ec", tx: "#f0f7f8", s1: "#a7dce2", s2: "#4d8792", icon: '<circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 7v6m0 4h.01" stroke="#fff" stroke-width="2"/>' }
   };
   var RARITY = ["", "Very common", "Common", "Uncommon", "Rare", "Very rare"];
 
@@ -719,6 +720,7 @@ body { background:#171615; background-image:radial-gradient(ellipse at 50% 0%,#3
     var seen = !!b.seen, phases = phaseState(b), completed = phases.filter(Boolean).length;
     var art = h("div", { class: "c-art" });
     if (b.photo && /^data:image\//.test(b.photo)) art.append(h("img", { src: b.photo, alt: "Photo of " + b.name }));
+    else if (b.wikiImageUrl) art.append(h("img", { src: b.wikiImageUrl, alt: "Reference image of " + b.name, loading: "lazy" }));
     else art.append(svgEl(origamiBirdSvg()));
     var name = h("h3", { text: b.name });
     var number = h("span", { class: "card-index", text: String(b.no || 0).padStart(3,"0") });
@@ -1220,13 +1222,50 @@ body { background:#171615; background-image:radial-gradient(ellipse at 50% 0%,#3
       h("header", { class: "top" },
         h("div", { class: "title" }, h("h1", { text: "Lyuvian" }), h("p", { class: "sub", text: "Discover. Document. Collect." })),
         h("div", { class: "summary" }, els.count, h("div", { class: "bar", role: "presentation" }, els.fill), els.sync),
-        h("div", { class: "row" }, els.backupBtn, els.newBtn)),
+        h("div", { class: "row" }, els.backupBtn, els.newBtn, h("button", { class: "btn", type: "button", onclick: function () { var reader = document.getElementById("luv-reader"); if (reader) reader.scrollIntoView({ behavior: "smooth", block: "start" }); } }, "LUV-01"))),
       els.status,
       h("div", { class: "toolbar" }, h("div", { class: "search" }, search), chips, habSel, sortSel),
       deviceMain,
       els.overlay);
 
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && ui.mode) closeOverlay(); });  }
+
+  document.addEventListener("lyuvian:add-to-collection", function (event) {
+    var specimen = event.detail || {};
+    var name = String(specimen.title || "").trim();
+    if (!name) return;
+    if (!ready || !canWrite) {
+      say("COLLECTION IS STILL INITIALIZING. TRY AGAIN.", true);
+      document.dispatchEvent(new CustomEvent("lyuvian:collection-result", { detail: { title: name, error: true, message: "COLLECTION IS STILL INITIALIZING. TRY AGAIN." } }));
+      return;
+    }
+    var existing = birds.find(function (bird) { return (bird.name || "").toLowerCase() === name.toLowerCase(); });
+    if (existing) {
+      openDetail(existing.id);
+      say("Already in collection — opened the existing card.");
+      document.dispatchEvent(new CustomEvent("lyuvian:collection-result", { detail: { title: name, duplicate: true, message: "ALREADY IN COLLECTION / OPENED EXISTING CARD." } }));
+      return;
+    }
+    var maxNo = birds.reduce(function (max, bird) { return Math.max(max, bird.no || 0); }, 0);
+    var note = [specimen.description || "", specimen.extract || "", specimen.sourceUrl ? "Reference: " + specimen.sourceUrl : ""].filter(Boolean).join("\n\n").slice(0, 3900);
+    var record = {
+      id: newId(), no: maxNo + 1, createdAt: Date.now(), name: name,
+      sci: "", family: "Bird", habitat: "unknown", rarity: 0,
+      lengthCm: null, wingspanCm: null, colors: ["#365864", "#D7BD87"],
+      studied: false, seen: false, photo: "", wikiImageUrl: specimen.imageUrl || "",
+      sourceUrl: specimen.sourceUrl || "", call: "",
+      notes: note || "Wikipedia reference specimen. Add field notes after verification.",
+      sightings: []
+    };
+    persist(record).then(function () {
+      say("Specimen added to collection — not marked as seen.");
+      document.dispatchEvent(new CustomEvent("lyuvian:collection-result", { detail: { title: name, added: true, message: "SPECIMEN ADDED TO COLLECTION / NOT MARKED AS SEEN." } }));
+    }).catch(function (error) {
+      console.error(error);
+      say("Couldn't save the specimen. Check device storage.", true);
+      document.dispatchEvent(new CustomEvent("lyuvian:collection-result", { detail: { title: name, error: true, message: "SAVE FAILED. CHECK DEVICE STORAGE." } }));
+    });
+  });
 
   function boot() {
     buildShell();
