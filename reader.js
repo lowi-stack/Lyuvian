@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  var KEYS = { owner: "lyuvian-owner-photo", binder: "lyuvian-binder-v1", cache: "lyuvian-wiki-cache-v1" };
+  var KEYS = { owner: "lyuvian-test-owner-photo", binder: "lyuvian-test-binder-v1", cache: "lyuvian-test-wiki-cache-v1" };
   var state = { mode: "idle", active: null, stream: null, busy: false, transition: 0 };
   var $ = function (s, root) { return (root || document).querySelector(s); };
   var make = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -84,14 +84,14 @@
     box.append(make("p", "", bird.extract || "No summary is available."));
     if (bird.thumbnail && bird.thumbnail.source) { var im = make("img", "luv-wiki-thumb"); im.src = bird.thumbnail.source; im.alt = bird.title; box.append(im); }
     var a = make("a", "luv-article-link", "OPEN WIKIPEDIA ARTICLE ↗"); a.href = bird.content_urls && bird.content_urls.desktop ? bird.content_urls.desktop.page : "https://en.wikipedia.org/wiki/" + encodeURIComponent(bird.title.replace(/ /g, "_")); a.target = "_blank"; a.rel = "noopener"; box.append(a);
-    var addToCollection = make("button", "luv-hw-btn luv-add-to-collection", "ADD TO COLLECTION");
-    addToCollection.id = "luv-add-to-collection"; addToCollection.type = "button";
-    addToCollection.addEventListener("click", function () {
+    var addToCollection=make("button","luv-hw-btn luv-add-to-collection","ADD TO COLLECTION");
+    addToCollection.id="luv-add-to-collection";addToCollection.type="button";
+    addToCollection.addEventListener("click",function(){
       status("ADDING SPECIMEN TO COLLECTION…");
-      document.dispatchEvent(new CustomEvent("lyuvian:add-to-collection", { detail: {
-        title: bird.title, description: bird.description || "", extract: bird.extract || "",
-        imageUrl: bird.thumbnail && bird.thumbnail.source || "",
-        sourceUrl: bird.content_urls && bird.content_urls.desktop ? bird.content_urls.desktop.page : ""
+      document.dispatchEvent(new CustomEvent("lyuvian:add-to-collection",{detail:{
+        title:bird.title,description:bird.description||"",extract:bird.extract||"",
+        imageUrl:bird.thumbnail&&bird.thumbnail.source||"",
+        sourceUrl:bird.content_urls&&bird.content_urls.desktop?bird.content_urls.desktop.page:""
       }}));
     });
     box.append(addToCollection);
@@ -245,10 +245,8 @@
       '<div class="luv-manual"><label for="luv-search">MANUAL SPECIMEN LOOKUP</label><div><input id="luv-search" type="search" placeholder="Golden eagle / Wikipedia title"><button class="luv-hw-btn" id="luv-search-go" type="button">READ</button></div></div><div id="luv-camera-wrap" class="luv-camera-wrap" hidden><video id="luv-camera" playsinline muted></video><button class="luv-hw-btn" id="luv-camera-stop" type="button">STOP CAMERA</button></div>' +
       '<section class="luv-details" id="luv-wiki-details" hidden></section><div class="luv-archive-head"><span>SCANNED DEX / BINDER</span><span id="luv-tray-count">000 ARCHIVED</span></div><div class="luv-tray" id="luv-tray"></div><div class="luv-virtual-head"><span>VIRTUAL CARD TRAY / TEST LOADS</span><small>LOAD A SPECIMEN INTO THE READER</small></div><div class="luv-virtual-tray"><button class="luv-tray-item" type="button" data-virtual-bird="Golden eagle"><span class="luv-virtual-art">✦</span><span class="luv-tray-copy"><strong>Golden eagle</strong><small>VIRTUAL SPECIMEN / 001</small></span></button><button class="luv-tray-item" type="button" data-virtual-bird="Barn owl"><span class="luv-virtual-art">✧</span><span class="luv-tray-copy"><strong>Barn owl</strong><small>VIRTUAL SPECIMEN / 002</small></span></button><button class="luv-tray-item" type="button" data-virtual-bird="Northern cardinal"><span class="luv-virtual-art">✦</span><span class="luv-tray-copy"><strong>Northern cardinal</strong><small>VIRTUAL SPECIMEN / 003</small></span></button></div>' +
       '<details class="luv-qr-tool"><summary>QR PRINT UTILITY</summary><div class="luv-qr-form"><label for="luv-qr-title">WIKIPEDIA TITLE</label><input id="luv-qr-title" placeholder="e.g. Golden eagle"><button class="luv-hw-btn" id="luv-qr-generate" type="button">GENERATE QR</button><div id="luv-qr-output"></div></div></details></main></div><div class="luv-device-foot"><span>LYUVIAN ENGINEERED</span><span>DISCOVER / DOCUMENT / COLLECT</span><span>POWER ● 98%</span></div>';
-    app.append(root);
-    $("#luv-back-collection").addEventListener("click", function () {
-      app.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+    var collectionDeck = $(".unit", app);
+    if (collectionDeck) collectionDeck.after(root); else app.append(root);
     $("#luv-owner-file").addEventListener("change", function (e) { addPhoto(e.target); });
     $("#luv-photo-reset").addEventListener("click", function () { localStorage.removeItem(KEYS.owner); renderOwner(); status("OWNER DISPLAY RESET."); });
     $("#luv-eject").addEventListener("click", function () {
@@ -281,6 +279,15 @@
       var a = make("a", "luv-article-link", "DOWNLOAD QR PNG"); a.href = img.src; a.download = "lyuvian-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-qr.png"; a.target = "_blank"; a.rel = "noopener"; out.append(a);
     });
     renderOwner(); renderTray(); setMode("idle");
+    document.addEventListener("lyuvian:collection-result",function(event){
+      var result=event.detail||{};
+      if(state.active&&result.title&&state.active.title.toLowerCase()===result.title.toLowerCase()){
+        status(result.message||"COLLECTION UPDATED.",!!result.error);
+        var button=$("#luv-add-to-collection");
+        if(button&&(result.added||result.duplicate)){button.textContent=result.added?"ADDED TO COLLECTION":"VIEWED IN COLLECTION";button.disabled=true;}
+      }
+    });
+    $("#luv-back-collection").addEventListener("click",function(){var deck=$(".unit");if(deck)deck.scrollIntoView({behavior:"smooth",block:"start"});});
     window.addEventListener("pagehide", stopCamera);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render); else render();
