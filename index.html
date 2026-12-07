@@ -390,6 +390,18 @@ input[type="file"].file { position: absolute; width: 1px; height: 1px; opacity: 
 .phase-tab.is-complete{background:#E9DCC1;color:#4A0000}
 @media(max-width:640px){.collection-card{max-width:100%}.collection-grid{gap:14px 10px}}
 
+
+/* Printable personal TCG card export */
+.collection-head-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.print-pick-list{display:grid;gap:7px;max-height:42vh;overflow:auto;padding:8px 2px}
+.print-pick{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid #b99b64;border-radius:8px;background:#fff9ed;color:#4a0000;cursor:pointer}
+.print-pick input,.print-select-all input,.print-backs-toggle input{width:18px;height:18px;flex:none;accent-color:#4A0000}
+.print-pick-copy{display:grid;gap:3px;min-width:0}
+.print-pick-copy strong{font:600 14px Georgia,serif;overflow-wrap:anywhere}
+.print-pick-copy small{font:10px ui-monospace,monospace;color:#80602b}
+.print-select-all,.print-backs-toggle{margin:8px 0}
+@media(max-width:640px){.collection-head{align-items:flex-start}.collection-head-actions{align-items:flex-end;flex-direction:column;gap:7px}.collection-head-actions .collection-count{font-size:15px}}
+
 </style>
   <link rel="stylesheet" href="reader-motion.css">
 </head>
@@ -636,6 +648,89 @@ input[type="file"].file { position: absolute; width: 1px; height: 1px; opacity: 
 
   /* ---------- rendering ---------- */
   function renderAll(dir) { renderTop(); renderBay(dir); renderLcd(); renderControls(); renderCollection(); }
+
+
+  function openExportCards() {
+    if (!birds.length) { alert("Your collection is empty. Add a specimen before exporting cards."); return; }
+    var list = birds.slice().sort(function(a,b){ return (a.no||0)-(b.no||0); });
+    var rows = [], checks = [];
+    var selectAll = h("input", { type:"checkbox", checked:true, "aria-label":"Select all cards" });
+    var includeBacks = h("input", { type:"checkbox", checked:true });
+    var message = h("p", { class:"hint", role:"status", text:"Choose the specimens to print. Cards are sized at 2.5 × 3.5 inches." });
+    list.forEach(function(bird) {
+      var check = h("input", { type:"checkbox", checked:true });
+      checks.push({ bird:bird, input:check });
+      rows.push(h("label", { class:"print-pick" }, check,
+        h("span", { class:"print-pick-copy" },
+          h("strong", { text:(bird.no ? "LYV-"+String(bird.no).padStart(3,"0")+" · " : "") + bird.name }),
+          h("small", { text:(bird.sci || "Scientific name not recorded") + " · " + ((RARITY[bird.rarity] || "Unrated")) }))));
+    });
+    selectAll.addEventListener("change", function() { checks.forEach(function(x){ x.input.checked=selectAll.checked; }); });
+    checks.forEach(function(x){ x.input.addEventListener("change", function(){ selectAll.checked=checks.every(function(y){return y.input.checked;}); }); });
+    var content = [
+      h("p", { class:"plain", text:"Select the specimen cards for your personal print set." }),
+      h("label", { class:"chk print-select-all" }, selectAll, "Select all specimens ("+list.length+")"),
+      h("div", { class:"print-pick-list" }, rows),
+      h("label", { class:"chk print-backs-toggle" }, includeBacks, "Include matching Lyuvian card backs"),
+      h("p", { class:"hint", text:"Print on cardstock at 100% / Actual Size. The PDF layout uses A4 paper with up to six trading cards per page. For double-sided printing, choose flip on long edge." }),
+      message
+    ];
+    openOv("Export specimen cards", content, function() {
+      var chosen = checks.filter(function(x){return x.input.checked;}).map(function(x){return x.bird;});
+      if (!chosen.length) { message.textContent = "SELECT AT LEAST ONE SPECIMEN."; return; }
+      var printWindow = window.open("", "_blank");
+      if (!printWindow) { message.textContent = "Safari blocked the print tab. Allow pop-ups for this site and try again."; return; }
+      var styleText = document.querySelector("style").textContent;
+      var pages = [];
+      for (var i=0; i<chosen.length; i+=6) {
+        var batch = chosen.slice(i,i+6);
+        var fronts = batch.map(function(bird) {
+          var face = buildCard(bird).firstElementChild;
+          face.classList.add("print-card-face");
+          return '<div class="print-cell">'+face.outerHTML+'</div>';
+        }).join("");
+        pages.push('<section class="print-sheet"><div class="print-grid">'+fronts+'</div></section>');
+        if (includeBacks.checked) {
+          var backs = batch.map(function() {
+            return '<div class="print-cell"><div class="print-card-back"><div class="print-back-frame"><div class="print-back-orbit">'+origamiBirdSvg()+'</div><div class="print-back-name">LYUVIAN</div><div class="print-back-sub">FIELD ARCHIVE</div><div class="print-back-rule"></div><div class="print-back-code">LUV-01 · AVIAN COLLECTION SYSTEM</div></div></div></div>';
+          }).join("");
+          pages.push('<section class="print-sheet"><div class="print-grid">'+backs+'</div></section>');
+        }
+      }
+      var printCss = [
+        '@page{size:A4 portrait;margin:.25in}',
+        'html,body{margin:0;padding:0;background:#fff!important;color:#211!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}',
+        '.print-toolbar{position:sticky;top:0;z-index:99;padding:12px;background:#4A0000;color:#E9DCC1;text-align:center;font:14px Arial,sans-serif}',
+        '.print-toolbar button{padding:10px 18px;border:1px solid #D7BD87;border-radius:6px;background:#E9DCC1;color:#4A0000;font-weight:700}',
+        '.print-note{margin:8px 0 0;font-size:12px}',
+        '.print-sheet{box-sizing:border-box;width:100%;height:10.95in;min-height:10.95in;display:flex;align-items:flex-start;justify-content:center;page-break-after:always;break-after:page;padding-top:0}',
+        '.print-grid{display:grid;grid-template-columns:repeat(2,2.5in);grid-auto-rows:3.5in;gap:.12in;justify-content:center;align-content:start}',
+        '.print-cell{container-type:inline-size;width:2.5in;height:3.5in;overflow:hidden;break-inside:avoid}',
+        '.print-card-face{box-sizing:border-box;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:.09in!important;padding:.06in!important;overflow:hidden;box-shadow:none!important;transform:none!important}',
+        '.print-card-face .card-inner{box-sizing:border-box;width:100%;height:100%;gap:1.1cqw;padding:1.7cqw;border-radius:.05in}',
+        '.print-card-face .c-name h3{font-size:5cqw}',
+        '.print-card-face .c-art{width:76%;max-height:34%;flex:none}',
+        '.print-card-face .c-text{max-height:20%;font-size:3cqw}',
+        '.print-card-face .card-stats,.print-card-face .phase-tabs{flex:none}',
+        '.print-card-face .card-subline,.print-card-face .c-meta,.print-card-face .card-stats,.print-card-face .phase-tab{font-size:2.7cqw}',
+        '.print-card-back{box-sizing:border-box;width:100%;height:100%;padding:.07in;border-radius:.09in;background:#4A0000;color:#E9DCC1;border:1px solid #D7BD87}',
+        '.print-back-frame{height:100%;box-sizing:border-box;border:1px solid #D7BD87;border-radius:.05in;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.15in;text-align:center}',
+        '.print-back-orbit{width:1.45in;height:1.45in;margin-bottom:.18in}.print-back-orbit svg{width:100%;height:100%}',
+        '.print-back-name{font:700 22pt Georgia,serif;letter-spacing:.16em;color:#E9DCC1}',
+        '.print-back-sub{margin-top:5pt;font:700 8pt monospace;letter-spacing:.24em;color:#D7BD87}',
+        '.print-back-rule{width:70%;border-top:1px solid #D7BD87;margin:.25in 0}',
+        '.print-back-code{font:7pt monospace;letter-spacing:.1em;color:#D7BD87}',
+        '@media screen{body{background:#eee!important}.print-sheet{margin:14px auto;background:#fff;box-shadow:0 2px 14px #0002;padding-top:0}.print-toolbar{position:sticky}}',
+        '@media print{.print-toolbar{display:none!important}.print-sheet{margin:0;box-shadow:none}.print-sheet:last-child{page-break-after:auto;break-after:auto}}'
+      ].join("");
+      printWindow.document.open();
+      printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lyuvian specimen cards</title><style>'+styleText+'\n'+printCss+'</style></head><body><div class="print-toolbar"><button onclick="window.print()">PRINT / SAVE AS PDF</button><p class="print-note">A4 · 2.5 × 3.5 in cards · Print at 100% / Actual Size</p></div>'+pages.join("")+'</body></html>');
+      printWindow.document.close();
+      closeOv();
+    });
+    var action = ov && ov.querySelector(".ov-bar button:last-child");
+    if (action) action.textContent = "CREATE PRINT SHEET";
+  }
 
   function renderCollection() {
     if (!els.collectionGrid) return;
@@ -1056,7 +1151,8 @@ input[type="file"].file { position: absolute; width: 1px; height: 1px; opacity: 
     var deck = h("section", { class: "collection-deck", "aria-label": "Your bird collection" },
       h("header", { class: "collection-head" },
         h("div", null, h("p", { class: "collection-kicker", text: "LYUVIAN / LOCAL ARCHIVE" }), h("h2", { text: "Collection Deck" })),
-        els.collectionCount),
+        h("div", { class:"collection-head-actions" }, els.collectionCount,
+          h("button", { class:"key sm", type:"button", onclick:function(){ tick(); openExportCards(); } }, "PRINT CARDS"))),
       h("div", { class: "collection-tools" }, els.deckSearch, els.deckStatus, els.deckHabitat, els.deckSort),
       els.collectionGrid);
     document.getElementById("app").append(unit, deck);
