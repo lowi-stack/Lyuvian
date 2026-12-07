@@ -1,6 +1,6 @@
 // Lyuvian service worker: keeps the app and its fonts so it opens with no signal.
 // To ship an update, change VERSION and re-upload the folder.
-var VERSION = "lyuvian-v16";
+var VERSION = "lyuvian-v17";
 var CORE = ["./", "./index.html", "./reader.js", "./reader-motion.css", "./manifest.json", "./icon-192.png", "./icon-512.png", "./App%20Icon%20V1.jpg"];
 
 self.addEventListener("install", function (e) {

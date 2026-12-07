@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  var KEYS = { owner: "lyuvian-test-owner-photo", binder: "lyuvian-test-binder-v1", cache: "lyuvian-test-wiki-cache-v1" };
+  var KEYS = { owner: "lyuvian-owner-photo", binder: "lyuvian-binder-v1", cache: "lyuvian-wiki-cache-v1" };
   var state = { mode: "idle", active: null, stream: null, busy: false, transition: 0 };
   var $ = function (s, root) { return (root || document).querySelector(s); };
   var make = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
