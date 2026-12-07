@@ -1075,3 +1075,27 @@
 @media(max-width:390px){#luv-reader{width:calc(100% - 16px);padding:10px}#luv-reader .luv-device-top{gap:7px;font-size:7px}#luv-reader .luv-return{font-size:7px;padding:4px 6px}}
 @media(prefers-reduced-motion:reduce){#luv-reader *,#luv-reader *::before,#luv-reader *::after{animation:none!important;transition:none!important}}
 
+
+/* LYUVIAN PALETTE RESTORE — oxblood, parchment and champagne */
+.luv-reader{color:#E9DCC1;background:radial-gradient(ellipse at 50% 0%,#64101b 0%,#4A0000 58%,#260000 100%);border:1px solid #D7BD87;box-shadow:inset 0 1px 0 #a85a50,inset 0 -8px 18px #210000,0 18px 38px rgba(0,0,0,.35)}
+.luv-reader::before{border-color:#D7BD8766}
+.luv-reader[data-state="inserting"],.luv-reader[data-state="scanning"],.luv-reader[data-state="loaded"]{color:#4A0000;background:linear-gradient(145deg,#FBF4E2,#E9DCC1 68%,#CDBB98);border-color:#D7BD87;box-shadow:inset 0 1px #fff8e9,inset 0 -8px 20px #8d7651aa,0 18px 38px #0005}
+.luv-device-top,.luv-device-foot{color:#D7BD87;text-shadow:0 1px 2px #210000}
+.luv-hardware,.luv-console{border-color:#2a0000;background:repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 3px),linear-gradient(145deg,#64101b,#310000 68%,#210000);box-shadow:inset 0 2px 2px #ffffff20,inset 0 -5px 12px #17000099,0 3px 0 #210000,0 8px 14px #0005}
+.luv-module-title,.luv-console-head,.luv-archive-head,.luv-dial-module{color:#D7BD87}
+.luv-screen{background:radial-gradient(ellipse at 50% 35%,#64101b,#210000 78%);border-color:#210000;color:#E9DCC1;box-shadow:inset 0 0 0 1px #D7BD87,inset 0 0 22px #000}
+.luv-screen:before{border-color:#D7BD8766}
+.luv-slot-module,.luv-owner-module{border-color:#D7BD8755}
+.luv-card-slot{background:linear-gradient(145deg,#210000,#4A0000);border-color:#D7BD87}
+.luv-dial-module{color:#D7BD87}
+.luv-rotary{border-color:#210000;background:repeating-conic-gradient(#D7BD87 0 7deg,#4A0000 7deg 14deg);box-shadow:0 0 0 2px #D7BD87,0 4px 5px #000}
+.luv-rotary i{background:radial-gradient(circle at 35% 30%,#FBF4E2,#B99B64 70%);border-color:#4A0000}
+.luv-status{color:#E9DCC1}.luv-status.is-error{color:#ffb2a8}
+.luv-hw-btn{color:#4A0000;background:linear-gradient(#FBF4E2,#DCC9A5);border-color:#D7BD87;box-shadow:0 3px 0 #8c6c43,inset 0 1px #fff8e9}
+.luv-hw-btn:active{background:#D7BD87}
+.luv-manual label,.luv-qr-form label{color:#D7BD87}
+.luv-manual input,.luv-qr-form input{border-color:#B99B64;background:#E9DCC1;color:#281713}
+.luv-details{border-color:#B99B64;background:#FBF4E2;color:#281713}
+.luv-tray-item{border-color:#B99B64;background:#310000;color:#E9DCC1}
+.luv-tray-copy small{color:#D7BD87}
+.luv-virtual-tray .luv-tray-item{background:#4A0000;color:#E9DCC1}
