@@ -988,3 +988,88 @@
   #luv-reader .luv-bottom-buttons { gap:8px; }
   #luv-reader .luv-bottom-buttons .luv-hw-btn { min-height:43px;font-size:9px; }
 }
+
+/* Lyuvian maroon + parchment JARVIS palette */
+#luv-reader{
+  margin:18px auto 30px;
+  width:calc(100% - 24px);
+  max-width:760px;
+  border:1px solid #d7bd87;
+  border-radius:20px;
+  color:#4a0000;
+  background:
+    linear-gradient(rgba(74,0,0,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(74,0,0,.035) 1px,transparent 1px),
+    radial-gradient(ellipse at 50% 0%,rgba(215,189,135,.28),transparent 58%),
+    linear-gradient(145deg,#f2e8d4,#e9dcc1 78%);
+  background-size:24px 24px,24px 24px,auto,auto;
+  border-color:#b99b64;
+  box-shadow:inset 0 1px rgba(255,255,255,.65),inset 0 -8px 20px rgba(74,0,0,.08),0 18px 44px rgba(0,0,0,.22),0 0 24px rgba(215,189,135,.12);
+}
+#luv-reader::before{border-color:rgba(74,0,0,.18)}
+#luv-reader .luv-device-top,#luv-reader .luv-device-foot{color:#4a0000;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em}
+#luv-reader .luv-model{color:#8b6a32}
+#luv-reader .luv-return{min-height:30px;padding:5px 9px;font-size:8px}
+#luv-reader .luv-hardware,#luv-reader .luv-console{
+  border-color:rgba(74,0,0,.24);
+  background:linear-gradient(145deg,rgba(255,255,255,.68),rgba(215,189,135,.22));
+  box-shadow:inset 0 1px rgba(255,255,255,.65),0 8px 20px rgba(74,0,0,.1)
+}
+#luv-reader .luv-console{background:linear-gradient(145deg,#f5ecd9,#e5d4b3)}
+#luv-reader .luv-module-title,#luv-reader .luv-console-head,#luv-reader .luv-archive-head,#luv-reader .luv-manual label,#luv-reader .luv-qr-tool{color:#4a0000}
+#luv-reader .luv-status{color:#80602b}
+#luv-reader .luv-status.is-error{color:#9b3028}
+#luv-reader .luv-screen{
+  border-color:#260000;
+  box-shadow:inset 0 0 0 1px #8a7044,inset 0 0 24px #000,0 0 14px rgba(215,189,135,.18);
+  background:radial-gradient(circle at 50% 40%,#26352e,#080d0a 72%);
+  color:#e9dcc1
+}
+#luv-reader .luv-screen-label{color:#d7bd87}
+#luv-reader .luv-hw-btn{
+  color:#f4e9d4;
+  border:1px solid #8d6d3b;
+  border-radius:5px;
+  background:linear-gradient(180deg,#6b2020,#4a0000 58%,#260000);
+  box-shadow:inset 0 1px rgba(255,255,255,.18),0 3px 0 #210000,0 5px 10px rgba(0,0,0,.25);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.08em
+}
+#luv-reader .luv-hw-btn:active{transform:translateY(2px)}
+#luv-reader .luv-primary{
+  color:#f7edda;
+  border-color:#c3a56c;
+  background:linear-gradient(180deg,#81502e,#4a0000 65%,#260000);
+  box-shadow:inset 0 1px rgba(255,255,255,.2),0 0 14px rgba(215,189,135,.16),0 3px 0 #210000
+}
+#luv-reader .luv-manual input,#luv-reader .luv-qr-form input{
+  border-color:#a78a59;
+  background:#fff9ed;
+  color:#4a0000;
+  border-radius:4px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace
+}
+#luv-reader .luv-manual input::placeholder,#luv-reader .luv-qr-form input::placeholder{color:#927d5c}
+#luv-reader .luv-details{
+  border:1px solid rgba(74,0,0,.24);
+  border-radius:8px;
+  color:#4a0000;
+  background:linear-gradient(145deg,#fff8e9,#e9dcc1);
+  box-shadow:inset 0 0 20px rgba(74,0,0,.035)
+}
+#luv-reader .luv-details h3{color:#4a0000}
+#luv-reader .luv-description{color:#634b36}
+#luv-reader .luv-article-link{color:#76521e}
+#luv-reader .luv-tray-item{border-color:#b99b64;border-radius:6px;background:linear-gradient(145deg,#fff8e9,#e9dcc1);color:#4a0000}
+#luv-reader .luv-tray-item small{color:#765f3c}
+#luv-reader .luv-empty{color:#765f3c}
+#luv-reader .luv-archive-head,#luv-reader .luv-qr-tool{border-color:rgba(74,0,0,.2)}
+#luv-reader .luv-add-to-collection{width:100%;margin-top:12px;min-height:44px}
+#luv-reader .luv-add-to-collection:disabled{opacity:.85;color:#315b40;border-color:#6b9876}
+#luv-reader .luv-led-row{color:#765f3c}
+#luv-reader .luv-green{background:#315b40}
+#luv-reader .luv-red{background:#71332d}
+#luv-reader[data-state="loaded"] .luv-green{background:#71c58c;box-shadow:0 0 12px rgba(113,197,140,.65)}
+#luv-reader[data-state="scanning"] .luv-red{background:#d7bd87;box-shadow:0 0 10px rgba(215,189,135,.65)}
+@media(max-width:390px){#luv-reader{width:calc(100% - 16px);padding:10px}#luv-reader .luv-device-top{gap:7px;font-size:7px}#luv-reader .luv-return{font-size:7px;padding:4px 6px}}
+@media(prefers-reduced-motion:reduce){#luv-reader *,#luv-reader *::before,#luv-reader *::after{animation:none!important;transition:none!important}}
