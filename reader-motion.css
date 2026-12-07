@@ -989,6 +989,7 @@
   #luv-reader .luv-bottom-buttons .luv-hw-btn { min-height:43px;font-size:9px; }
 }
 
+
 /* Lyuvian maroon + parchment JARVIS palette */
 #luv-reader{
   margin:18px auto 30px;
@@ -1073,3 +1074,4 @@
 #luv-reader[data-state="scanning"] .luv-red{background:#d7bd87;box-shadow:0 0 10px rgba(215,189,135,.65)}
 @media(max-width:390px){#luv-reader{width:calc(100% - 16px);padding:10px}#luv-reader .luv-device-top{gap:7px;font-size:7px}#luv-reader .luv-return{font-size:7px;padding:4px 6px}}
 @media(prefers-reduced-motion:reduce){#luv-reader *,#luv-reader *::before,#luv-reader *::after{animation:none!important;transition:none!important}}
+
