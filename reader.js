@@ -84,6 +84,17 @@
     box.append(make("p", "", bird.extract || "No summary is available."));
     if (bird.thumbnail && bird.thumbnail.source) { var im = make("img", "luv-wiki-thumb"); im.src = bird.thumbnail.source; im.alt = bird.title; box.append(im); }
     var a = make("a", "luv-article-link", "OPEN WIKIPEDIA ARTICLE ↗"); a.href = bird.content_urls && bird.content_urls.desktop ? bird.content_urls.desktop.page : "https://en.wikipedia.org/wiki/" + encodeURIComponent(bird.title.replace(/ /g, "_")); a.target = "_blank"; a.rel = "noopener"; box.append(a);
+    var addToCollection = make("button", "luv-hw-btn luv-add-to-collection", "ADD TO COLLECTION");
+    addToCollection.id = "luv-add-to-collection"; addToCollection.type = "button";
+    addToCollection.addEventListener("click", function () {
+      status("ADDING SPECIMEN TO COLLECTION…");
+      document.dispatchEvent(new CustomEvent("lyuvian:add-to-collection", { detail: {
+        title: bird.title, description: bird.description || "", extract: bird.extract || "",
+        imageUrl: bird.thumbnail && bird.thumbnail.source || "",
+        sourceUrl: bird.content_urls && bird.content_urls.desktop ? bird.content_urls.desktop.page : ""
+      }}));
+    });
+    box.append(addToCollection);
     $("#luv-wiki-details").hidden = false;
     var history = binder(); var slug = bird.title.toLowerCase();
     var item = history.find(function (x) { return x.title.toLowerCase() === slug; });
@@ -226,7 +237,7 @@
   function render() {
     var app = $("#app"); if (!app || $("#luv-reader")) return;
     var root = make("section", "luv-reader"); root.id = "luv-reader"; root.dataset.state = "idle";
-    root.innerHTML = '<div class="luv-device-top"><span>LYUVIAN / OPTICAL FIELD READER</span><span class="luv-model">LUV—01 / REV 02</span></div>' +
+    root.innerHTML = '<div class="luv-device-top"><span>LYUVIAN / OPTICAL FIELD READER</span><span class="luv-model">LUV—01 / REV 03</span><button class="luv-hw-btn luv-return" id="luv-back-collection" type="button">COLLECTION / DECK</button></div>' +
       '<div class="luv-device-body"><aside class="luv-hardware"><div class="luv-owner-module"><div class="luv-module-title">MINI-LED / OWNER DISPLAY</div><div class="luv-screen" id="luv-screen-content"><div id="luv-owner-view"><img id="luv-owner-image" alt="Owner photo" hidden><div id="luv-owner-empty">LYUVIAN<br>FIELD<br>ARCHIVE</div></div><div id="luv-bird-preview" hidden><img id="luv-bird-image" alt="" hidden><strong id="luv-bird-pixel-name"></strong><small id="luv-bird-pixel-desc"></small></div><span class="luv-scanlines"></span></div><div class="luv-screen-label" id="luv-screen-label">LYUVIAN / STANDBY</div><div class="luv-photo-controls"><label class="luv-hw-btn">UPLOAD OWNER PHOTO<input id="luv-owner-file" type="file" accept="image/png,image/jpeg,image/webp" hidden></label><button class="luv-hw-btn" id="luv-photo-reset" type="button">RESET</button></div></div>' +
       '<div class="luv-slot-module"><div class="luv-module-title">CARD INTERFACE / SLOT 01</div><div class="luv-card-slot"><div class="luv-slot-inner"><div class="luv-sensor-mesh" id="luv-sensor-mesh"></div><div class="luv-contact-pins"><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="luv-slot-empty-label">OPTICAL / NFC SENSOR ARRAY</span><article class="luv-seated-card" id="luv-seated-card" hidden><div class="luv-seated-card-top"><b id="luv-slot-number">LYV / 001</b><span>✦</span></div><img id="luv-slot-art" alt="" hidden><strong id="luv-slot-title">SPECIMEN</strong><small>LYUVIAN / AVIAN FIELD CARD</small></article></div></div><div class="luv-led-row"><i class="luv-led luv-green"></i><i class="luv-led luv-red"></i><span>LINK / READ / ERROR</span></div></div>' +
       '<div class="luv-dial-module"><span>MODE SELECT / ROTARY</span><button class="luv-rotary" id="luv-mode-dial" type="button" aria-label="Rotate reader mode"><i></i></button><span id="luv-dial-mode">SCAN • BINDER • SEARCH</span></div><div class="luv-bottom-buttons"><button class="luv-hw-btn luv-primary" id="luv-camera-start" type="button">SCAN QR</button><button class="luv-hw-btn" id="luv-eject" type="button" disabled>EJECT</button></div><div class="luv-wires"><i></i><i></i><i></i></div></aside>' +
@@ -234,7 +245,10 @@
       '<div class="luv-manual"><label for="luv-search">MANUAL SPECIMEN LOOKUP</label><div><input id="luv-search" type="search" placeholder="Golden eagle / Wikipedia title"><button class="luv-hw-btn" id="luv-search-go" type="button">READ</button></div></div><div id="luv-camera-wrap" class="luv-camera-wrap" hidden><video id="luv-camera" playsinline muted></video><button class="luv-hw-btn" id="luv-camera-stop" type="button">STOP CAMERA</button></div>' +
       '<section class="luv-details" id="luv-wiki-details" hidden></section><div class="luv-archive-head"><span>SCANNED DEX / BINDER</span><span id="luv-tray-count">000 ARCHIVED</span></div><div class="luv-tray" id="luv-tray"></div><div class="luv-virtual-head"><span>VIRTUAL CARD TRAY / TEST LOADS</span><small>LOAD A SPECIMEN INTO THE READER</small></div><div class="luv-virtual-tray"><button class="luv-tray-item" type="button" data-virtual-bird="Golden eagle"><span class="luv-virtual-art">✦</span><span class="luv-tray-copy"><strong>Golden eagle</strong><small>VIRTUAL SPECIMEN / 001</small></span></button><button class="luv-tray-item" type="button" data-virtual-bird="Barn owl"><span class="luv-virtual-art">✧</span><span class="luv-tray-copy"><strong>Barn owl</strong><small>VIRTUAL SPECIMEN / 002</small></span></button><button class="luv-tray-item" type="button" data-virtual-bird="Northern cardinal"><span class="luv-virtual-art">✦</span><span class="luv-tray-copy"><strong>Northern cardinal</strong><small>VIRTUAL SPECIMEN / 003</small></span></button></div>' +
       '<details class="luv-qr-tool"><summary>QR PRINT UTILITY</summary><div class="luv-qr-form"><label for="luv-qr-title">WIKIPEDIA TITLE</label><input id="luv-qr-title" placeholder="e.g. Golden eagle"><button class="luv-hw-btn" id="luv-qr-generate" type="button">GENERATE QR</button><div id="luv-qr-output"></div></div></details></main></div><div class="luv-device-foot"><span>LYUVIAN ENGINEERED</span><span>DISCOVER / DOCUMENT / COLLECT</span><span>POWER ● 98%</span></div>';
-    var toolbar = $(".toolbar", app); app.insertBefore(root, toolbar || app.firstChild);
+    app.append(root);
+    $("#luv-back-collection").addEventListener("click", function () {
+      app.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     $("#luv-owner-file").addEventListener("change", function (e) { addPhoto(e.target); });
     $("#luv-photo-reset").addEventListener("click", function () { localStorage.removeItem(KEYS.owner); renderOwner(); status("OWNER DISPLAY RESET."); });
     $("#luv-eject").addEventListener("click", function () {
