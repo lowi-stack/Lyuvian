@@ -1099,3 +1099,33 @@
 .luv-tray-item{border-color:#B99B64;background:#310000;color:#E9DCC1}
 .luv-tray-copy small{color:#D7BD87}
 .luv-virtual-tray .luv-tray-item{background:#4A0000;color:#E9DCC1}
+
+
+/* Compact Wikipedia lookup — replaces the retired standalone LUV-01 hardware reader */
+.luv-wikipedia{position:relative;margin:18px auto 26px;padding:clamp(16px,3vw,28px);max-width:980px;color:#E9DCC1;background:linear-gradient(145deg,#4A0000,#260000);border:1px solid #D7BD87;border-radius:18px;box-shadow:inset 0 1px #ffffff22,0 12px 30px #0003}
+.luv-wiki-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid #D7BD8766}
+.luv-wiki-header p{margin:0 0 5px;color:#D7BD87;font:700 10px ui-monospace,monospace;letter-spacing:.16em}
+.luv-wiki-header h2{margin:0;color:#E9DCC1;font:700 clamp(20px,3vw,28px) Georgia,serif}
+.luv-wiki-header>span{color:#D7BD87;font:10px ui-monospace,monospace;letter-spacing:.12em}
+.luv-wiki-search-row{margin-top:16px}
+.luv-wiki-search-label{display:block;margin-bottom:7px;color:#D7BD87;font:700 10px ui-monospace,monospace;letter-spacing:.12em}
+.luv-wiki-search-row>div{display:flex;gap:8px}
+.luv-wiki-search-row input{flex:1;min-width:0;padding:13px 14px;border:1px solid #B99B64;border-radius:8px;background:#E9DCC1;color:#281713;font:15px Georgia,serif}
+.luv-wiki-search-row button,.luv-add-to-collection{padding:12px 18px;border:1px solid #D7BD87;border-radius:8px;background:linear-gradient(#6A1322,#350000);color:#F5E8CC;font:700 11px ui-monospace,monospace;letter-spacing:.1em;cursor:pointer}
+.luv-wiki-status{margin:10px 0 0;color:#D7BD87;font:10px ui-monospace,monospace;letter-spacing:.08em}
+.luv-wiki-status.is-error{color:#ffb5a8}
+.luv-wikipedia .luv-details{margin-top:14px;padding:14px;border:1px solid #B99B64;border-radius:10px;background:#F5EBD7;color:#281713}
+.luv-wikipedia .luv-details h3{font:700 22px Georgia,serif;color:#4A0000}
+.luv-wikipedia .luv-details p{line-height:1.5}
+.luv-wikipedia .luv-add-to-collection{display:block;margin-top:14px}
+.luv-wikipedia .luv-article-link{color:#4A0000;font-weight:700}
+.luv-wiki-history-wrap{margin-top:16px;border-top:1px solid #D7BD8766;padding-top:12px}
+.luv-wiki-history-wrap summary{color:#D7BD87;font:700 10px ui-monospace,monospace;letter-spacing:.12em;cursor:pointer}
+.luv-wiki-history{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:10px}
+.luv-wiki-history-item{display:flex;align-items:center;gap:10px;min-width:0;padding:8px;border:1px solid #D7BD8766;border-radius:8px;background:#2c0000;color:#E9DCC1;text-align:left;cursor:pointer}
+.luv-wiki-history-item img{width:42px;height:42px;object-fit:cover;border-radius:5px}
+.luv-wiki-history-item span{display:grid;min-width:0;gap:3px}
+.luv-wiki-history-item strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 13px Georgia,serif}
+.luv-wiki-history-item small{color:#D7BD87;font:9px ui-monospace,monospace}
+.luv-wiki-empty{color:#D7BD87;font:11px ui-monospace,monospace}
+@media(max-width:520px){.luv-wiki-header>span{display:none}.luv-wiki-search-row>div{flex-direction:column}.luv-wiki-search-row button{width:100%}}
